@@ -2,7 +2,7 @@
 import assert from 'node:assert';
 import { CONFIG as C } from '../js/config.js';
 import { limitOf, holdFor, stepRecover, startTopple, stepTopple } from '../js/physics.js';
-import { judge, dealPrefs } from '../js/score.js';
+import { judge, dealPrefs, tired } from '../js/score.js';
 import { TEXT, LANGS, KEYS } from '../js/i18n.js';
 const d = r => +(r * 57.2958).toFixed(1);
 for (const [k, t] of Object.entries(C.types)) {
@@ -27,6 +27,12 @@ for (let from = 1; from < C.staff.length; from++) {
 }
 // 得点
 const J = (r, p = 'normal', s = 0) => judge(r, .6, p, s);
+assert.equal(judge(.2, .6, 'normal', 0, true).points, 0);
+for (const s of [1, 4, 8, 50]) for (const [k, t] of Object.entries(C.types)) if (!t.square) {
+  const b = tired(t, s), L = limitOf(t); let g = 0;
+  for (let n = 0; n < 500; n++) { const h = holdFor(n, b, L); while (!h.fell && !h.done) stepRecover(h, b, L); if (!h.fell && h.max / L >= C.score.great) g++; }
+  assert(g * C.step > .02, k + s); if (k === 'thin') console.log('残業', s, '枚目 見事の幅ms', Math.round(g * C.step * 1000));
+}
 assert.equal(J(.95, 'normal', 1).mult, 2); assert.equal(J(.95, 'normal', 9).mult, C.score.maxMult);
 assert.equal(J(.7, 'normal', 3).streak, 0); assert.equal(J(.3).verdict, 'shallow'); assert.equal(J(.7, 'strict').verdict, 'shallow');
 assert.equal(J(.9, 'easy', 2).points, J(.1, 'easy', 2).points); assert.equal(J(.9, 'easy', 2).streak, 2);

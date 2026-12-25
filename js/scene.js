@@ -7,9 +7,9 @@ const MARK_Z = 2.5;
 const RED = 0xd63a26, PAPER = 0xfffaf0, FACE = { left: 0, right: 1, worry: 2, panic: 3, happy: 4, blink: 5, strict: 6, easy: 7, brow: 8 };
 export const isMobile = matchMedia('(pointer:coarse)').matches;
 const seg = isMobile ? 18 : 32;
-let renderer, scene, camera, ratio, legR, sweat, faceGeo = {};
+let hemi, sun, renderer, scene, camera, ratio, legR, sweat, faceGeo = {};
 export const people = [];
-const cam = { x: 0, w: C.camera.width, yaw: C.camera.yaw, y: C.camera.height, ty: 2.7 }, goal = { ...cam };
+const cam = { x: 0, w: C.camera.width, yaw: C.camera.yaw, y: C.camera.height, ty: 2.7, side: 0 }, goal = { ...cam };
 
 function tint(g, hex) {
   const c = new T.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3);
@@ -81,8 +81,8 @@ export function init(canvas) {
   ratio = Math.min(devicePixelRatio || 1, isMobile ? C.quality.mobileMax : C.quality.desktopMax);
   scene = new T.Scene(); scene.background = new T.Color(RED);
   camera = new T.PerspectiveCamera(C.camera.fov, 1, 1, 90);
-  scene.add(new T.HemisphereLight(0xffffff, 0xd8a878, 2.1));
-  const sun = new T.DirectionalLight(0xffffff, 1.9); sun.position.set(5, 8, 7); scene.add(sun);
+  scene.add(hemi = new T.HemisphereLight(0xffffff, 0xd8a878, 2.1));
+  sun = new T.DirectionalLight(0xffffff, 1.9); sun.position.set(5, 8, 7); scene.add(sun);
 
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
   const faceMat = new T.MeshBasicMaterial({ map: canvasTex(384, 288, drawFaces), transparent: true, depthWrite: false });
@@ -169,7 +169,7 @@ export function resize() {
 export function setFace(p, e) { if (p.expr !== e) { p.expr = e; p.face.geometry = faceGeo[p.type][FACE[e]]; } }
 
 /** カメラの行き先。snap=true なら瞬時に移る */
-export function look(o, snap) { Object.assign(goal, { x: 0, w: C.camera.width, yaw: C.camera.yaw, y: C.camera.height, ty: 2.7 }, o); if (snap) Object.assign(cam, goal); }
+export function look(o, snap) { Object.assign(goal, { x: 0, w: C.camera.width, yaw: C.camera.yaw, y: C.camera.height, ty: 2.7, side: 0 }, o); if (snap) Object.assign(cam, goal); }
 
 function pose(p, time) {
   p.pivot.rotation.z = p.th;
@@ -202,6 +202,11 @@ function strain(p, q, time) {
     m.position.set(hx + .15 + t * (.5 + k * .25), hy + .15 + t * 1.1 - t * t * 1.6, p.r * .5 - k * .25);
   });
 }
+/** 残業の夜。k=0が昼、1が真夜中 */
+export function night(k) {
+  scene.background.set(RED).lerp(new T.Color(0x3d1220), k);
+  hemi.intensity = 2.1 - .75 * k; sun.intensity = 1.9 - .5 * k;
+}
 /** 傾いた角度のまま印を残す */
 export function stamp(p, th) { p.mark.visible = true; p.mark.rotation.y = th; p.ink = 1; }
 export function clearStamps() { people.forEach(p => { p.mark.visible = false; p.ink = 0; }); }
@@ -213,9 +218,12 @@ export function render(dt, time, actor, q) {
   for (const p of people) { pose(p, time); if (p.ink > 0) { p.ink = Math.max(0, p.ink - dt * 6); p.mark.scale.setScalar(1 + p.ink * .5); } }
   if (actor) strain(actor, q, time);
   const half = Math.tan(C.camera.fov * Math.PI / 360);
-  const d = Math.max(cam.w / 2 / (half * camera.aspect), cam.w * .62 / half);
+  const d = Math.max(cam.w / 2 / (half * camera.aspect * (1 - cam.side)), cam.w * .62 / half);
   camera.position.set(cam.x + Math.sin(cam.yaw) * d, cam.y, Math.cos(cam.yaw) * d);
   camera.lookAt(cam.x, cam.ty, 0);
+  // side=左側の文字に使う幅の割合。そのぶん絵を右へ寄せる
+  const W = innerWidth, H = innerHeight;
+  camera.setViewOffset(W, H, -cam.side * W / 2, 0, W, H);
   renderer.render(scene, camera);
 }
 /** すべての表情と材質を一度描き、遊んでいる途中の引っかかりをなくす */

@@ -19,7 +19,7 @@ function fit(g, text, x, y, width, size, weight = 800) {
   g.fillText(text, x, y);
 }
 /**
- * o = { tx, rtl, marks:[{th, fell}|null]（0が会長）, won, score, best, fallen, url }
+ * o = { tx, rtl, marks:[{th, fell}|null]（0が会長）, won, score, best, fallen, url, sheet（残業の枚数。通常は0）, record, top（自己ベスト） }
  * 傾きは遊んだ結果をそのまま使う
  */
 export function drawDocument(o) {
@@ -28,15 +28,16 @@ export function drawDocument(o) {
   const L = 70, R = S - 70, from = o.rtl ? R : L, to = o.rtl ? L : R;
   const text = (s, side, y, w, size, col = INK, weight) => { g.direction = dir; g.textBaseline = 'alphabetic'; g.textAlign = side === 'c' ? 'center' : (side === 'from') === !o.rtl ? 'left' : 'right'; g.fillStyle = col; fit(g, s, side === 'c' ? S / 2 : side === 'from' ? from : to, y, w, size, weight); };
   g.fillStyle = '#fffaf0'; g.fillRect(0, 0, S, S);
-  text(tx.doc, 'c', 112, 800, 64, INK, 900);
+  text(o.sheet ? `${tx.doc} (${tx.over} / ${tx.sheet.replace('{n}', o.sheet)})` : tx.doc, 'c', 112, 800, 64, INK, 900);
   text(tx.subject, 'from', 186, R - L, 33, INK, 600);
   g.fillStyle = '#ddd2bf'; g.fillRect(L, 208, R - L, 3);
 
   // 結果
   text(o.won ? tx.clear : tx.fell, 'from', 296, 560, 58, RED, 900);
   text(o.won ? `${tx.deep} \u2068${o.best}°\u2069` : `${tx.count} \u2068${o.fallen}\u2069`, 'from', 356, 560, 34, INK, 700);
-  text(tx.score, 'to', 256, 300, 30, INK, 700);
-  text(String(o.score), 'to', 354, 330, 104, INK, 900);
+  text(o.record ? tx.newRec : tx.score, 'to', 256, 340, o.record ? 38 : 30, o.record ? RED : INK, o.record ? 900 : 700);
+  text(String(o.score), 'to', 346, 330, 100, INK, 900);
+  if (!o.record && o.top) text(tx.best.replace('{n}', o.top), 'to', 382, 340, 25, INK, 600);
 
   // 押印欄。上段の左端が会長、下段の右端が新人
   const w = (R - L) / 5, top = 396, head = 46, h = 288;

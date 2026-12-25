@@ -248,10 +248,35 @@ ur: ['آسانی سے خوش ہونے والے باس', 'گہرا جھکاؤ پ�
 sw: ['Bosi huridhika kwa urahisi', 'Anapenda kuinama kwa chini sana', 'Hajali kabisa', 'Umeinama vizuri mno!', 'Umeinama vizuri', 'Chini kidogo zaidi…', 'Hukuhitaji kufanya hivyo', 'Alama', 'Fomu ya idhini', 'Kuhusu: mkutano wa kupunguza mikutano', 'Tazama uso wa bosi. Nyusi zilizoinama zinamaanisha anapenda uiname sana. Bosi mwenye usingizi hajali, kuinama kidogo kunatosha. Cheo kikiwa cha juu, unahitaji kuinama kidogo tu.', 'Simama tena kabla tu ya kuanguka ili upate sifa ya juu. Fanya hivyo mfululizo ili kuongeza kizidishi cha alama.'],
 ta: ['எளிதில் திருப்தி அடைவார்', 'ஆழ்ந்த வணக்கம் பிடிக்கும்', 'கண்டுகொள்ளவே மாட்டார்', 'அற்புதமான வணக்கம்!', 'நல்ல வணக்கம்', 'இன்னும் கொஞ்சம்…', 'இவ்வளவு தேவையில்லை', 'மதிப்பெண்', 'ஒப்புதல் படிவம்', 'பொருள்: கூட்டங்களைக் குறைப்பதற்கான கூட்டம்', 'மேலதிகாரியின் முகத்தைப் பாருங்கள். சாய்ந்த புருவம் என்றால் ஆழ்ந்த வணக்கம் பிடிக்கும். தூக்கக் கலக்கத்தில் இருப்பவர் கண்டுகொள்ள மாட்டார், லேசாக வணங்கினால் போதும். பதவி உயர உயர, குறைவாக வணங்கினால் போதும்.', 'விழும் முன் கடைசி நொடியில் நிமிர்ந்தால் அற்புதமான வணக்கம். தொடர்ந்து செய்தால் மதிப்பெண் பெருக்கி உயரும்.'],
 };
+// 段階3の文言
+const KEYS3 = ['over', 'sheet', 'best', 'newRec', 'howOver'];
+const T3 = {
+ja: ['残業', '{n}枚目', '自己ベスト {n}', '新記録！', '「残業」は、倒れるまで書類が続く。1枚終わるごとに、体が速く傾くようになる。浅いおじぎは0点。'],
+en: ['Overtime', 'Sheet {n}', 'Best {n}', 'New record!', 'In Overtime the paperwork never ends until you fall. You lean faster with every sheet, and shallow bows score nothing.'],
+es: ['Horas extra', 'Hoja {n}', 'Récord {n}', '¡Nuevo récord!', 'En Horas extra, el papeleo sigue hasta que te caes. Con cada hoja te inclinas más rápido, y las reverencias poco profundas no dan puntos.'],
+pt: ['Hora extra', 'Folha {n}', 'Recorde {n}', 'Novo recorde!', 'Em Hora extra, a papelada só acaba quando você cai. A cada folha você se inclina mais rápido, e reverências rasas não dão pontos.'],
+de: ['Überstunden', 'Blatt {n}', 'Rekord {n}', 'Neuer Rekord!', 'Bei Überstunden geht der Papierkram weiter, bis du umfällst. Mit jedem Blatt neigst du dich schneller, und flache Verbeugungen bringen keine Punkte.'],
+fr: ['Heures sup', 'Feuille {n}', 'Record {n}', 'Nouveau record !', 'En heures sup, la paperasse continue jusqu’à la chute. À chaque feuille, tu te penches plus vite, et les saluts trop légers ne rapportent rien.'],
+it: ['Straordinari', 'Foglio {n}', 'Record {n}', 'Nuovo record!', 'Negli Straordinari le scartoffie continuano finché non cadi. A ogni foglio ti inclini più in fretta, e gli inchini troppo leggeri non danno punti.'],
+ko: ['야근', '{n}번째 서류', '최고 기록 {n}', '신기록!', '‘야근’에서는 넘어질 때까지 서류가 이어집니다. 한 장이 끝날 때마다 더 빨리 기울고, 얕은 인사는 0점입니다.'],
+'zh-Hant': ['加班', '第{n}張', '最佳紀錄 {n}', '新紀錄！', '「加班」模式中，文件會一直來，直到跌倒為止。每完成一張，傾斜速度就會變快。鞠躬太淺則得0分。'],
+id: ['Lembur', 'Lembar {n}', 'Rekor {n}', 'Rekor baru!', 'Di mode Lembur, dokumen terus berdatangan sampai kamu jatuh. Tiap lembar kamu miring makin cepat, dan bungkukan yang dangkal tidak mendapat poin.'],
+ru: ['Сверхурочные', 'Лист {n}', 'Рекорд {n}', 'Новый рекорд!', 'В режиме «Сверхурочные» бумаги не кончаются, пока не упадёшь. С каждым листом наклон быстрее, а за слабые поклоны очков не дают.'],
+vi: ['Tăng ca', 'Tờ thứ {n}', 'Kỷ lục {n}', 'Kỷ lục mới!', 'Ở chế độ Tăng ca, giấy tờ cứ tiếp tục đến khi bạn ngã. Sau mỗi tờ bạn nghiêng nhanh hơn, và cúi quá nông thì không có điểm.'],
+tr: ['Fazla mesai', '{n}. sayfa', 'Rekor {n}', 'Yeni rekor!', 'Fazla mesaide evrak işi sen düşene kadar bitmez. Her sayfada daha hızlı eğilirsin ve yetersiz selamlar puan getirmez.'],
+th: ['ทำโอที', 'แผ่นที่ {n}', 'สถิติ {n}', 'สถิติใหม่!', 'โหมดทำโอทีมีเอกสารมาเรื่อย ๆ จนกว่าจะล้ม แต่ละแผ่นจะเอนเร็วขึ้น และถ้าโค้งตื้นเกินไปจะไม่ได้คะแนน'],
+ar: ['عمل إضافي', 'الورقة {n}', 'الرقم القياسي {n}', 'رقم قياسي جديد!', 'في العمل الإضافي تستمر الأوراق حتى تسقط. تميل أسرع مع كل ورقة، والانحناءة الخفيفة أكثر من اللازم لا تمنح نقاطًا.'],
+hi: ['ओवरटाइम', 'पन्ना {n}', 'रिकॉर्ड {n}', 'नया रिकॉर्ड!', 'ओवरटाइम में गिरने तक काग़ज़ आते रहते हैं। हर पन्ने के साथ आप तेज़ी से झुकते हैं, और कम झुकने पर अंक नहीं मिलते।'],
+bn: ['ওভারটাইম', 'পাতা {n}', 'রেকর্ড {n}', 'নতুন রেকর্ড!', 'ওভারটাইমে না পড়া পর্যন্ত কাগজ আসতেই থাকে। প্রতি পাতায় আরও দ্রুত ঝুঁকবেন, আর কম ঝুঁকলে পয়েন্ট নেই।'],
+ur: ['اوور ٹائم', 'صفحہ {n}', 'ریکارڈ {n}', 'نیا ریکارڈ!', 'اوور ٹائم میں گرنے تک کاغذات آتے رہتے ہیں۔ ہر صفحے کے ساتھ آپ تیزی سے جھکتے ہیں، اور کم جھکنے پر پوائنٹس نہیں ملتے۔'],
+sw: ['Saa za ziada', 'Karatasi ya {n}', 'Rekodi {n}', 'Rekodi mpya!', 'Katika Saa za ziada, karatasi zinaendelea hadi uanguke. Kila karatasi inakufanya uiname kwa kasi zaidi, na kuinama kidogo mno hakuna alama.'],
+ta: ['கூடுதல் நேரம்', 'தாள் {n}', 'சாதனை {n}', 'புதிய சாதனை!', 'கூடுதல் நேரத்தில், விழும் வரை தாள்கள் வந்துகொண்டே இருக்கும். ஒவ்வொரு தாளுக்கும் வேகமாகச் சாய்வீர்கள். குறைவாக வணங்கினால் மதிப்பெண் இல்லை.'],
+};
 export const LANGS = Object.keys(T);
 export const TEXT = Object.fromEntries(LANGS.map(l => [l, Object.fromEntries(KEYS.map((k, i) => [k, T[l][i]]))]));
 for (const l of LANGS) KEYS2.forEach((k, i) => { TEXT[l][k] = T2[l][i]; });
-KEYS.push(...KEYS2);
+for (const l of LANGS) KEYS3.forEach((k, i) => { TEXT[l][k] = T3[l][i]; });
+KEYS.push(...KEYS2, ...KEYS3);
 for (const l of LANGS) TEXT[l].roles = TEXT[l].roles.split(',');
 export { KEYS };
 export const isRtl = l => l === 'ar' || l === 'ur';

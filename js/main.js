@@ -1,7 +1,7 @@
 import { CONFIG as C } from './config.js';
 import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js';
 import { TEXT, LANGS, isRtl, pickLang } from './i18n.js';
-import { judge, dealPrefs } from './score.js';
+import { judge, dealPrefs, tired } from './score.js';
 import { drawDocument } from './doc.js';
 import * as S from './scene.js';
 import * as A from './audio.js';
@@ -35,23 +35,37 @@ let lean = newLean(), limit = 1, best = 0, won = false, fallen = 0;
 let pressAt = 0, releaseAt = 0, steps = 0, wait = 0, creakAt = 0;
 let landed = false, acc = 0, rising = false, riseT = 0, front = 0;
 let prefs = dealPrefs(), streak = 0, total = 0, marks = [];
+let over = false, sheet = 1, top = 0, beaten = false; // 残業か、何枚目か、自己ベスト、今回更新したか
+let body = null;                  // いまの人の動き（残業では速くなる）
+let lockAt = 0, tapAt = 0;
 let shot = null, shotUrl = '';     // 書類の画像
 let hinted = false, fellAt = 0;
 
 const bossFace = i => prefs[i] === 'normal' ? 'right' : prefs[i];
-const under = y => innerWidth > innerHeight ? -.9 : y;   // 書類の上に人物が見える高さ
+const wide = () => innerWidth > innerHeight;   // 横長の画面では、文字を左、絵を右に分ける
+const textSide = () => wide() ? .36 : 0;
+const under = y => wide() ? -.9 : innerHeight < 600 ? y + 1 : y;   // 書類の上に人物が見える高さ
 const PREF = { normal: 'prefNormal', strict: 'prefStrict', easy: 'prefEasy' };
 const screen = s => { document.body.dataset.screen = s; };
-function focus(i, snap) { const p = people[i], n = people[i - 1]; S.look({ x: n ? (p.x * .58 + n.x * .42) : p.x, ty: innerHeight < 700 ? 3.4 : 2.7 }, snap); }
+function focus(i, snap) { const p = people[i], n = people[i - 1]; S.look({ x: n ? (p.x * .58 + n.x * .42) : p.x, ...(wide() ? { side: textSide() } : innerHeight < 600 ? { ty: 3.9, w: 5.7 } : innerHeight < 700 ? { ty: 3.6 } : {}) }, snap); }
 
 function goTitle(snap) {
+  A.music(null); S.night(0);
   state = 'title'; screen('title'); S.calm(); S.clearStamps();
   people.forEach(p => { p.th = p.hop = 0; S.setFace(p, 'left'); });
   rising = false;
-  S.look({ x: people[LAST - 1].x, w: 6.6, yaw: .7, y: 2.2, ty: innerWidth > innerHeight ? 3.1 : 1.9 }, snap);
+  S.look({ x: people[LAST - 1].x, w: !wide() && innerHeight < 600 ? 8 : 6.6, yaw: .7, y: 2.2, ty: wide() ? 2.4 : innerHeight < 600 ? 1.3 : innerHeight < 700 ? 1.2 : 1.9, side: wide() ? .5 : 0 }, snap);
+}
+const bestKey = () => over ? 'best.over' : 'best.normal';
+function begin(mode) { over = mode; restart(); }
+function newSheet() { prefs = dealPrefs(); marks = C.staff.map(() => null); S.clearStamps(); S.night(over ? Math.min(1, .25 + (sheet - 1) * C.overtime.dark) : 0); showInfo(); }
+function showInfo() {
+  $('info').textContent = [over && fmt(tx.sheet, { n: sheet }), top && !beaten && fmt(tx.best, { n: top }), beaten && tx.newRec].filter(Boolean).join('　');
+  $('info').className = beaten ? 'rec' : '';
 }
 function restart() {
-  prefs = dealPrefs(); streak = total = 0; marks = C.staff.map(() => null); shot = null; $('score').textContent = 0; S.clearStamps();
+  streak = total = 0; sheet = 1; shot = null; beaten = false; top = +store.get(bestKey()) || 0; $('score').textContent = 0;
+  newSheet(); A.music(over ? 'night' : 'day');
   best = 0; won = false; fallen = 0; rising = false; hinted = false;
   people.forEach(p => { p.th = p.hop = 0; });
   $('dots').innerHTML = '<i></i>'.repeat(LAST + 1);
@@ -59,7 +73,7 @@ function restart() {
   setTurn(LAST, true);
 }
 function setTurn(i, snap) {
-  cur = i; state = 'ready'; lean = newLean(); limit = limitOf(people[i].t);
+  cur = i; state = 'ready'; lean = newLean(); body = over ? tired(people[i].t, sheet) : people[i].t; limit = limitOf(people[i].t); A.hush(1);
   S.calm(); focus(i, snap);
   people.forEach((p, k) => S.setFace(p, k < i ? bossFace(k) : 'left'));
   $('who').textContent = tx.roles[i];
@@ -80,7 +94,7 @@ function press(t) {
 function release(t) {
   if (state !== 'hold') return;
   const n = Math.max(0, Math.floor((t - pressAt) / 1000 / C.step));
-  lean = holdFor(n, people[cur].t, limit);
+  lean = holdFor(n, body, limit);
   state = 'recover'; releaseAt = t; steps = 0;
   if (lean.fell) fall();
 }
@@ -104,15 +118,16 @@ document.addEventListener('touchmove', e => { if (document.body.dataset.screen !
 // ---- 結果 ----
 function bowed() {
   best = Math.max(best, lean.max); hinted = true;
-  const j = judge(lean.max / limit, C.staff[cur].need, prefs[cur - 1], streak);
+  const j = judge(lean.max / limit, C.staff[cur].need, prefs[cur - 1], streak, over);
   streak = j.streak; total += j.points; marks[cur] = { th: lean.max };
   S.stamp(people[cur], lean.max);
   $('score').textContent = total;
+  if (top && !beaten && total > top) { beaten = true; showInfo(); A.play('record', 1, .6); }
   $('verdict').textContent = tx[j.verdict];
   $('points').textContent = `+${j.points}` + (j.mult > 1 ? `  ×${j.mult}` : '');
   $('verdict').className = 'show ' + j.verdict;
   state = 'between'; wait = C.nextWait;
-  people[cur].th = 0; S.calm(); S.setFace(people[cur], 'happy');
+  people[cur].th = 0; S.calm(); A.hush(1); S.setFace(people[cur], 'happy');
   S.setFace(people[cur - 1], j.verdict === 'shallow' ? 'brow' : j.verdict === 'great' ? 'happy' : bossFace(cur - 1));
   if (j.verdict !== 'shallow') people[cur - 1].nod = .4;
   $('angle').textContent = deg(lean.max) + '°'; $('angle').className = 'show';
@@ -123,12 +138,13 @@ function bowed() {
 function fall() {
   state = 'topple'; fellAt = performance.now(); fallen = cur; front = cur; landed = false; acc = 0;
   people[cur].th = lean.th; startTopple(people, cur, lean.om);
-  S.calm(); S.setFace(people[cur], 'panic');
+  S.calm(); S.setFace(people[cur], 'panic'); A.music(null);
   $('who').textContent = $('pref').textContent = ''; $('hint').hidden = true;
   if (navigator.vibrate) navigator.vibrate(30);
 }
 function onHit(i) {
   front = i;
+  if (i === 0) A.play('drop');
   S.setFace(people[i], 'panic');
   const near = 1 - i / LAST;                 // 会長に近いほど低く、大きく
   A.play('clack', 1.5 - 1.05 * near, .55 + .4 * near);
@@ -142,9 +158,13 @@ function skipTopple() {
   wait = 0;
 }
 function showResult() {
-  state = 'result'; screen('result'); rising = !won; riseT = 0;
+  state = 'result'; screen('result'); lock();
+  const record = total > top; if (record) store.set(bestKey(), total);
+  if (record && !beaten) A.play('record', 1, .6);
+  if (won) A.music(null);
+  rising = !won; riseT = 0;
   if (!won) for (let i = 0; i <= fallen; i++) marks[i] = { th: people[i].th, fell: true };
-  const c = drawDocument({ tx, rtl: isRtl(lang), marks, won, score: total, best: deg(best), fallen, url: (location.host + location.pathname).replace(/\/(index\.html)?$/, '') });
+  const c = drawDocument({ tx, rtl: isRtl(lang), marks, won, sheet: over ? sheet : 0, record, top, score: total, best: deg(best), fallen, url: (location.host + location.pathname).replace(/\/(index\.html)?$/, '') });
   const img = $('doc');
   img.alt = `${won ? tx.clear : tx.fell} ${won ? `${tx.deep} ${deg(best)}°` : `${tx.count} ${fallen}`} ${tx.score} ${total}`;
   img.style.visibility = 'hidden';
@@ -157,11 +177,25 @@ function showResult() {
     img.src = shotUrl = URL.createObjectURL(b); img.style.visibility = '';
   }, 'image/png');
 }
+// 倒れている間の連打が、そのままボタンを押さないようにする。押し続けている間は少し延ばす
+function lock() {
+  lockAt = tapAt = performance.now();
+  const bs = document.querySelectorAll('#result button');
+  $('result').classList.add('lock'); bs.forEach(b => { b.disabled = true; });
+  const mine = lockAt;
+  (function wake() {
+    if (mine !== lockAt || state !== 'result') return;
+    const now = performance.now(), end = Math.min(Math.max(lockAt + C.resultLock, tapAt + 350), lockAt + 2 * C.resultLock);
+    if (now < end) { setTimeout(wake, end - now); return; }
+    $('result').classList.remove('lock'); bs.forEach(b => { b.disabled = false; });
+  })();
+}
+addEventListener('pointerdown', () => { tapAt = performance.now(); }, true);
 let toastT;
 function toast(s) { $('toast').textContent = s; $('toast').className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').className = ''; }, 1800); }
 async function share() {
-  const url = `${location.origin}${location.pathname}?lang=${lang}`;
-  const text = `${fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${tx.score} ${total}\n${tx.title}`;
+  const url = C.shareUrl;
+  const text = `${fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${over ? `${tx.over} ${fmt(tx.sheet, { n: sheet })} / ` : ''}${tx.score} ${total}\n${tx.title}`;
   if (navigator.share) {
     // 画像付きで送ると url を捨てるアプリがあるため、本文にも入れる
     const withImage = shot && navigator.canShare?.({ files: [shot] });
@@ -174,8 +208,9 @@ async function share() {
   }
   toast(tx.copied);
 }
-$('start').onclick = restart; $('retry').onclick = restart; $('share').onclick = share;
+$('start').onclick = () => begin(false); $('over').onclick = () => begin(true); $('retry').onclick = restart; $('share').onclick = share;
 $('home').onclick = () => goTitle(true);
+addEventListener('resize', () => { if (state === 'title') goTitle(true); else if (['ready', 'hold', 'recover', 'between'].includes(state)) focus(cur, true); });
 $('howBtn').onclick = () => { state = 'how'; screen('how'); $('how').scrollTop = 0; };
 $('backBtn').onclick = () => goTitle(true);
 let muted = store.get('muted') === '1';
@@ -194,10 +229,10 @@ function frame(now) {
 
   if (state === 'hold') {
     const n = Math.floor((now - pressAt) / 1000 / C.step);
-    while (steps < n && !lean.fell) { stepHold(lean, people[cur].t, limit); steps++; }
+    while (steps < n && !lean.fell) { stepHold(lean, body, limit); steps++; }
   } else if (state === 'recover') {
     const n = Math.floor((now - releaseAt) / 1000 / C.step);
-    while (steps < n && !lean.fell && !lean.done) { stepRecover(lean, people[cur].t, limit); steps++; }
+    while (steps < n && !lean.fell && !lean.done) { stepRecover(lean, body, limit); steps++; }
   }
   if (state === 'hold' || state === 'recover') {
     const p = people[cur];
@@ -206,6 +241,7 @@ function frame(now) {
     else {
       actor = p; q = lean.th / limit; p.th = lean.th;
       S.setFace(p, q > C.warn.panic ? 'panic' : q > C.warn.creak ? 'worry' : 'left');
+      A.hush(q > C.warn.creak ? Math.max(.08, 1 - (q - C.warn.creak) * 2.2) : 1);
       if (q > C.warn.creak && time > creakAt) {
         const k = (q - C.warn.creak) / (1 - C.warn.creak);
         A.play('creak', .8 + k * .75, .35 + k * .65); creakAt = time + .24 - k * .15;
@@ -216,7 +252,7 @@ function frame(now) {
       if (cur > 1) { S.setFace(people[cur], 'left'); setTurn(cur - 1); }
       else { // 10人目の会長は、誰にも頭を下げず、まっすぐ押すだけ
         state = 'final'; cur = 0; riseT = 0; S.calm(); S.setFace(people[1], 'left');
-        S.look({ x: people[0].x + .4, w: 5.4, yaw: .25 });
+        S.look({ x: people[0].x + .4, w: 5.4, yaw: .25, side: textSide() });
         $('who').textContent = tx.roles[0]; $('pref').textContent = '';
         $('angle').className = $('left').className = $('verdict').className = '';
         [...$('dots').children].forEach((d, k) => { d.className = k < LAST ? 'done' : 'now'; });
@@ -226,12 +262,14 @@ function frame(now) {
     const p = people[0], was = riseT; riseT += dt;
     p.hop = riseT > .55 && riseT < .95 ? Math.sin((riseT - .55) / .4 * Math.PI) * .7 : 0;
     if (was < .95 && riseT >= .95) { marks[0] = { th: 0 }; S.stamp(p, 0); A.play('boom', 1.4); A.play('stamp'); if (navigator.vibrate) navigator.vibrate(40); }
-    if (riseT > 1.6) { won = true; S.look({ x: people[1].x, w: 7, ty: under(-2.3) }); people.forEach(p => S.setFace(p, 'happy')); showResult(); }
+    if (riseT > 1.5 && over) { // 残業は次の書類へ
+      sheet++; people.forEach(q => { q.hop = 0; }); newSheet(); setTurn(LAST, true); A.play('paper');
+    } else if (riseT > 1.6) { won = true; S.look({ x: people[1].x, w: 7, ty: under(-2.3) }); people.forEach(p => S.setFace(p, 'happy')); showResult(); }
   } else if (state === 'topple') {
     acc += dt * (people[0].falling && !landed ? C.topple.slow : 1);
     while (acc >= C.step) { acc -= C.step; stepTopple(people, fallen, onHit, onLand); }
-    if (front > 0) S.look({ x: people[front].x - 1, w: 7 });
-    else S.look({ x: people[0].x - .5, w: 6.2, yaw: .2, y: 1.5, ty: 1.9 });
+    if (front > 0) S.look({ x: people[front].x - 1, w: 7, side: textSide() });
+    else S.look({ x: people[0].x - .5, w: 6.2, yaw: .2, y: 1.5, ty: 1.9, side: textSide() });
     if (landed && (wait -= dt) <= 0) { S.look({ x: people[0].x - .7, w: 7, yaw: .3, ty: under(-2.6) }); showResult(); }
   } else if (state === 'result') {
     riseT += dt;
@@ -261,7 +299,7 @@ async function load() {
   S.init($('c')); await step();
   goTitle(true); state = 'load'; screen('load');
   S.warmUp(); await step();
-  $('start').disabled = false; goTitle(true);
+  $('start').disabled = $('over').disabled = false; goTitle(true);
   requestAnimationFrame(frame);
 }
 load().catch(e => { console.error(e); $('load').firstElementChild.textContent = 'WebGL ✕'; });

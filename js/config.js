@@ -1,5 +1,6 @@
 // 調整する数値は、すべてこのファイルにまとめる。角度の速さはラジアン/秒、時間は秒。
 export const CONFIG = {
+  shareUrl: 'https://techgym.jp/column/claude-code-game-hank/', // シェアボタンで送るURL
   step: 1 / 240,          // 計算の刻み。同じ押し方なら必ず同じ結果になる
   limitScale: 1.25,       // 倒れる限界 = atan(太さ/高さ) × この倍率
 
@@ -51,6 +52,9 @@ export const CONFIG = {
     settle: 0.45,         // 会長が倒れてから結果を出すまで
     rise: 0.75,           // 結果を出してから起き上がるまで
   },
+  // 残業：倒れるまで続く。1枚ごとに傾く勢いが faster ずつ増え、maxFast 倍で止まる
+  overtime: { faster: 0.10, maxFast: 1.7, dark: 0.2 }, // dark=1枚ごとに夜が深まる割合
+  resultLock: 1000,       // 結果が出てから、ボタンが効くようになるまで（ミリ秒）。連打の押し間違いを防ぐ
   nextWait: 0.85,         // 次の人へ進むまで
   camera: { width: 5.2, height: 2.5, yaw: 0.42, fov: 36, follow: 6 },
   // 重い端末では、描画の細かさを自動で min まで下げる

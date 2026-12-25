@@ -47,6 +47,42 @@ const RECIPES = {
     return d;
   },
 };
+// ---- 曲 ----  木琴ふうの短い繰り返し。最後の音の余韻は先頭へ回し、つなぎ目を消す
+function tune(bpm, notes, bass, tap) {
+  const beat = 60 / bpm / 2, steps = notes.length, n = Math.round(steps * beat * R), d = new Float32Array(n), r = rng(5);
+  const hit = (step, midi, vol, k, ring) => {
+    const f = 440 * 2 ** ((midi - 69) / 12), s = Math.round(step * beat * R), len = ring * R | 0;
+    const w1 = 6.2832 * f / R, w2 = w1 * 3.93;
+    for (let i = 0; i < len; i++) { const t = i / R; d[(s + i) % n] += vol * Math.min(1, i / 40) * (Math.sin(w1 * i) * Math.exp(-k * t) + .22 * Math.sin(w2 * i) * Math.exp(-k * 4 * t)); }
+  };
+  notes.forEach((m, i) => { if (m) hit(i, m, .17, 9, .45); });
+  bass.forEach((m, i) => { if (m) hit(i * 2, m, .24, 6, .6); });
+  for (let i = 0; i < steps; i++) if (tap[i % tap.length]) { const s = Math.round(i * beat * R); for (let j = 0; j < 500; j++) d[(s + j) % n] += r() * .05 * tap[i % tap.length] * Math.exp(-j / 90); }
+  return d;
+}
+RECIPES.day = () => tune(116,
+  [72, 0, 76, 79, 0, 76, 81, 0, 79, 0, 76, 0, 74, 76, 0, 0, 72, 0, 76, 79, 0, 81, 84, 0, 81, 79, 0, 76, 74, 0, 72, 0,
+   69, 0, 72, 76, 0, 72, 77, 0, 76, 0, 72, 0, 71, 74, 0, 0, 72, 0, 76, 79, 0, 81, 79, 76, 74, 0, 79, 0, 72, 0, 0, 0],
+  [48, 55, 48, 55, 48, 55, 50, 55, 48, 55, 48, 55, 53, 55, 48, 55, 45, 52, 45, 52, 41, 48, 43, 50, 48, 55, 48, 55, 43, 50, 48, 0], [1, 0, .5, 0]);
+RECIPES.night = () => tune(100,
+  [69, 0, 0, 72, 0, 76, 0, 0, 74, 72, 0, 69, 0, 0, 67, 0, 69, 0, 0, 72, 0, 77, 76, 0, 74, 0, 71, 0, 0, 0, 0, 0,
+   69, 0, 0, 72, 0, 76, 0, 79, 77, 76, 0, 74, 0, 72, 0, 0, 71, 0, 74, 0, 68, 0, 71, 0, 69, 0, 0, 0, 0, 0, 0, 0],
+  [45, 52, 45, 52, 43, 50, 43, 50, 41, 48, 41, 48, 40, 47, 40, 47, 45, 52, 45, 52, 41, 48, 41, 48, 40, 47, 40, 44, 45, 52, 45, 0], [.8, 0, 0, .5]);
+RECIPES.record = () => { // 新記録
+  const d = new Float32Array(1.1 * R | 0);
+  [[0, 784], [.1, 988], [.2, 1175], [.32, 1568]].forEach(([s, f]) => { for (let i = s * R | 0; i < d.length; i++) { const t = i / R - s; d[i] += .2 * Math.sin(6.2832 * f * t) * Math.exp(-5 * t) * Math.min(1, t * 400); } });
+  return d;
+};
+RECIPES.drop = () => { // 会長がゆっくり倒れる間の、下がっていく音
+  const d = new Float32Array(1.7 * R | 0); let p = 0;
+  for (let i = 0; i < d.length; i++) { const k = i / d.length; p += 6.2832 * (330 - 230 * k) / R; d[i] = .16 * (Math.sin(p) + .3 * Math.sin(2 * p)) * Math.min(1, k * 12) * (1 - k); }
+  return d;
+};
+RECIPES.paper = () => { // 書類をめくる
+  const d = new Float32Array(.32 * R | 0), r = rng(9); let lp = 0;
+  for (let i = 0; i < d.length; i++) { const k = i / d.length, x = r(); lp += (x - lp) * .5; d[i] = (x - lp) * .3 * Math.sin(Math.PI * k) * (.5 + .5 * Math.sin(k * 40)); }
+  return d;
+};
 export const SOUND_NAMES = Object.keys(RECIPES);
 
 export function openAudio() {
@@ -60,6 +96,8 @@ export function openAudio() {
 export function loadSound(name) {
   if (!ctx) return;
   const d = RECIPES[name]();
+  let peak = 0; for (const v of d) peak = Math.max(peak, Math.abs(v));
+  if (peak > .95) for (let i = 0; i < d.length; i++) d[i] *= .95 / peak;   // 音割れを防ぐ
   buf[name] = ctx.createBuffer(1, d.length, R);
   buf[name].getChannelData(0).set(d);
 }
@@ -72,4 +110,15 @@ export function play(name, rate = 1, vol = 1) {
   s.buffer = buf[name]; s.playbackRate.value = rate; g.gain.value = vol;
   s.connect(g).connect(out); s.start();
 }
+let song = null, songGain = null;
+/** 曲を流す。name=null で止める */
+export function music(name) {
+  if (song) { const s = song; songGain.gain.setTargetAtTime(0, ctx.currentTime, .05); s.stop(ctx.currentTime + .3); song = null; }
+  if (!ctx || !name || !buf[name]) return;
+  song = ctx.createBufferSource(); song.buffer = buf[name]; song.loop = true;
+  songGain = ctx.createGain(); songGain.gain.value = .5;
+  song.connect(songGain).connect(out); song.start();
+}
+/** 限界に近づくほど曲を引っこめ、きしみを目立たせる（1=ふつう 0=無音） */
+export function hush(v) { if (song) songGain.gain.setTargetAtTime(.5 * v, ctx.currentTime, .06); }
 document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
