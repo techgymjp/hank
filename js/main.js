@@ -1,10 +1,10 @@
-import { CONFIG as C } from './config.js';
-import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js';
-import { TEXT, LANGS, isRtl, pickLang } from './i18n.js';
-import { judge, dealPrefs, tired } from './score.js';
-import { drawDocument } from './doc.js';
-import * as S from './scene.js';
-import * as A from './audio.js';
+import { CONFIG as C } from './config.js?v=ffd37f70fa';
+import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=ffd37f70fa';
+import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=ffd37f70fa';
+import { judge, dealPrefs, tired } from './score.js?v=ffd37f70fa';
+import { drawDocument } from './doc.js?v=ffd37f70fa';
+import * as S from './scene.js?v=ffd37f70fa';
+import * as A from './audio.js?v=ffd37f70fa';
 
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem('hanko.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('hanko.' + k, v); } catch {} } };
@@ -304,6 +304,19 @@ function frame(now) {
   }
   if (tag.hidden === on) tag.hidden = !on;
 }
+
+// ---- 版の確認。端末に古いページが残っていたら、一度だけ新しいものを読み直す ----
+async function refresh() {
+  try {
+    const { v } = await (await fetch('version.json', { cache: 'no-store' })).json();
+    if (!v || v === document.body.dataset.version || sessionStorage.getItem('hanko.reload') === v) return;
+    if (state !== 'load' && state !== 'title') return;   // 遊んでいる途中では読み直さない
+    sessionStorage.setItem('hanko.reload', v);
+    const u = new URL(location.href); u.searchParams.set('v', v); location.replace(u);
+  } catch { /* 通信できないときは、いまの版で遊べればよい */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'title') refresh(); }); // 開いたままのページに戻ったとき
+refresh();
 
 // ---- 読み込み。音と絵がすべてそろうまで「はじめる」を出さない ----
 const tick = () => new Promise(r => setTimeout(r));

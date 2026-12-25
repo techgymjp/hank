@@ -3,8 +3,9 @@
 ハンコの社員になり、左の上司へ倒れる直前まで傾く、縦画面・指1本の3Dゲーム。
 
 - 公開先：https://techgymjp.github.io/hank/ （GitHub Pages、`main` ブランチの直下）
-- 英語の公開先：https://techgymjp.github.io/hank/en/ （`index.html` を直したら `node tools/make-en.mjs` で作り直す）
-- 組み立て作業は不要。`main` へプッシュすると反映される
+- 英語の公開先：https://techgymjp.github.io/hank/en/ 
+- **公開前に `node tools/stamp.mjs` を実行する。** 版の番号を付け直し、英語ページも作り直す。忘れると、端末に残った古いファイルと混ざって表示が崩れる
+- そのあと `main` へプッシュすると反映される
 - 手元で動かす：`python3 -m http.server` のあと http://localhost:8000/
 
 | ファイル | 内容 |
@@ -18,7 +19,7 @@
 | `js/i18n.js` | 20言語の文言 |
 | `js/main.js` | 操作と進行 |
 
-確認：`node tools/check.mjs`（手ごたえの数値、再現性、文言の抜け）
+確認：`node tools/stamp.mjs --check` と `node tools/check.mjs`（手ごたえの数値、再現性、文言の抜け）
 
 `vendor/three.slim.js` は three.js 0.180.0（MIT）から使う部分だけを抜き出したもの。作り直すとき：
 
