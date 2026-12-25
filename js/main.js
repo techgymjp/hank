@@ -1,10 +1,10 @@
-import { CONFIG as C } from './config.js?v=ffd37f70fa';
-import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=ffd37f70fa';
-import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=ffd37f70fa';
-import { judge, dealPrefs, tired } from './score.js?v=ffd37f70fa';
-import { drawDocument } from './doc.js?v=ffd37f70fa';
-import * as S from './scene.js?v=ffd37f70fa';
-import * as A from './audio.js?v=ffd37f70fa';
+import { CONFIG as C } from './config.js?v=dfc448adc4';
+import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=dfc448adc4';
+import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=dfc448adc4';
+import { judge, dealPrefs, tired } from './score.js?v=dfc448adc4';
+import { drawDocument } from './doc.js?v=dfc448adc4';
+import * as S from './scene.js?v=dfc448adc4';
+import * as A from './audio.js?v=dfc448adc4';
 
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem('hanko.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('hanko.' + k, v); } catch {} } };
@@ -197,7 +197,7 @@ addEventListener('pointerdown', () => { tapAt = performance.now(); }, true);
 let toastT;
 function toast(s) { $('toast').textContent = s; $('toast').className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').className = ''; }, 1800); }
 async function share() {
-  const url = C.shareUrl;
+  const url = lang === 'ja' ? C.shareUrl : C.shareUrlOther;
   const text = `${fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${over ? `${tx.over} ${fmt(tx.sheet, { n: sheet })} / ` : ''}${tx.score} ${total}\n${tx.title}`;
   if (navigator.share) {
     // 画像付きで送ると url を捨てるアプリがあるため、本文にも入れる
