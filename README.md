@@ -1,8 +1,9 @@
-# おじぎハンコ（段階3の試作）
+# おじぎハンコ（段階4の試作）
 
 ハンコの社員になり、左の上司へ倒れる直前まで傾く、縦画面・指1本の3Dゲーム。
 
 - 公開先：https://techgymjp.github.io/hank/ （GitHub Pages、`main` ブランチの直下）
+- 英語の公開先：https://techgymjp.github.io/hank/en/ （`index.html` を直したら `node tools/make-en.mjs` で作り直す）
 - 組み立て作業は不要。`main` へプッシュすると反映される
 - 手元で動かす：`python3 -m http.server` のあと http://localhost:8000/
 

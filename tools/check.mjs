@@ -1,4 +1,6 @@
 // 確認用： node tools/check.mjs  物理の手ごたえ、再現性、文言の抜けを調べる
+import { readFileSync } from 'node:fs';
+import { makeEn } from './make-en.mjs';
 import assert from 'node:assert';
 import { CONFIG as C } from '../js/config.js';
 import { limitOf, holdFor, stepRecover, startTopple, stepTopple } from '../js/physics.js';
@@ -43,4 +45,5 @@ for (const l of LANGS) {
   assert.equal(TEXT[l].roles.length, C.staff.length, l);
   assert(/\{d\}/.test(TEXT[l].left) && /\{n\}/.test(TEXT[l].shareFell) && /\{d\}/.test(TEXT[l].shareClear), l);
 }
+assert.equal(readFileSync(new URL('../en/index.html', import.meta.url), 'utf8'), makeEn(), 'en/index.html が古い。node tools/make-en.mjs を実行する');
 console.log('OK');

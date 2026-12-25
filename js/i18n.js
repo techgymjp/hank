@@ -23,7 +23,7 @@ en: ['English', 'Don’t Topple the Boss!', 'Play', 'How to play', 'Back',
   'Lean too far and everyone goes down like dominoes, right up to the chairman.',
   'You play as Japanese name stamps. Some workplaces in Japan are said to tilt their stamps toward the boss’s, like a bow. It is not an official rule.',
   'Hold to bow, let go to rise', '{d}° from the limit', 'All the way to the chairman!', 'People toppled', 'Deepest bow', 'Approved!',
-  'Try again', 'Share', 'Copied', 'I toppled {n} people, all the way up to the chairman!', 'Approved without falling! My deepest bow: {d}°', 'Title', 'Language', 'Sound', 'Loading',
+  'Try again', 'Share', 'Copied', 'I took down everyone, right up to the chairman! People toppled: {n}', 'Approved without falling! My deepest bow: {d}°', 'Title', 'Language', 'Sound', 'Loading',
   'Chairman,President,Director,Department head,Deputy head,Manager,Team leader,Senior staff,Staff,New hire'],
 es: ['Español', '¡No tumbes al jefe!', 'Jugar', 'Cómo jugar', 'Volver',
   'Haz una reverencia al jefe de tu izquierda, lo más profunda que puedas sin caerte.',
@@ -210,7 +210,7 @@ sw: ['Kiswahili', 'Usimwangushe Bosi!', 'Cheza', 'Jinsi ya kucheza', 'Rudi',
   'Ukiinama kupita kiasi, wote wataanguka kama domino hadi mwenyekiti.',
   'Wahusika ni mihuri ya majina ya Kijapani. Inasemekana katika baadhi ya ofisi za Japani, watu huinamisha muhuri wao kuelekea wa bosi, kama kuinama kwa heshima. Si kanuni rasmi.',
   'Shikilia kuinama, achilia kusimama', 'Umebakiza {d}° kufika kikomo', 'Wameanguka hadi mwenyekiti!', 'Walioanguka', 'Kuinama kwa chini zaidi', 'Imeidhinishwa!',
-  'Jaribu tena', 'Shiriki', 'Imenakiliwa', 'Nimewaangusha watu {n}, hadi mwenyekiti!', 'Imeidhinishwa bila kuanguka! Niliinama hadi {d}°', 'Mwanzo', 'Lugha', 'Sauti', 'Inapakia',
+  'Jaribu tena', 'Shiriki', 'Imenakiliwa', 'Nimewaangusha wote hadi mwenyekiti! Walioanguka: {n}', 'Imeidhinishwa bila kuanguka! Niliinama hadi {d}°', 'Mwanzo', 'Lugha', 'Sauti', 'Inapakia',
   'Mwenyekiti,Rais wa kampuni,Mkurugenzi,Mkuu wa idara,Naibu mkuu,Meneja,Kiongozi wa timu,Mfanyakazi mwandamizi,Mfanyakazi,Mfanyakazi mpya'],
 ta: ['தமிழ்', 'பாஸை விழ வைக்காதே!', 'விளையாடு', 'விளையாடும் முறை', 'பின்செல்',
   'உங்கள் இடதுபுறம் நிற்கும் மேலதிகாரியை நோக்கி, விழாமல் முடிந்தவரை தாழ்வாக வணங்குங்கள்.',
@@ -272,11 +272,14 @@ ur: ['اوور ٹائم', 'صفحہ {n}', 'ریکارڈ {n}', 'نیا ریکار
 sw: ['Saa za ziada', 'Karatasi ya {n}', 'Rekodi {n}', 'Rekodi mpya!', 'Katika Saa za ziada, karatasi zinaendelea hadi uanguke. Kila karatasi inakufanya uiname kwa kasi zaidi, na kuinama kidogo mno hakuna alama.'],
 ta: ['கூடுதல் நேரம்', 'தாள் {n}', 'சாதனை {n}', 'புதிய சாதனை!', 'கூடுதல் நேரத்தில், விழும் வரை தாள்கள் வந்துகொண்டே இருக்கும். ஒவ்வொரு தாளுக்கும் வேகமாகச் சாய்வீர்கள். குறைவாக வணங்கினால் மதிப்பெண் இல்லை.'],
 };
+// 段階4の文言
+const SAVE = {ja: '画像を保存', en: 'Save image', es: 'Guardar imagen', pt: 'Salvar imagem', de: 'Bild speichern', fr: 'Enregistrer l’image', it: 'Salva immagine', ko: '이미지 저장', 'zh-Hant': '儲存圖片', id: 'Simpan gambar', ru: 'Сохранить картинку', vi: 'Lưu ảnh', tr: 'Resmi kaydet', th: 'บันทึกภาพ', ar: 'حفظ الصورة', hi: 'तस्वीर सहेजें', bn: 'ছবি সেভ করুন', ur: 'تصویر محفوظ کریں', sw: 'Hifadhi picha', ta: 'படத்தைச் சேமி'};
 export const LANGS = Object.keys(T);
 export const TEXT = Object.fromEntries(LANGS.map(l => [l, Object.fromEntries(KEYS.map((k, i) => [k, T[l][i]]))]));
 for (const l of LANGS) KEYS2.forEach((k, i) => { TEXT[l][k] = T2[l][i]; });
 for (const l of LANGS) KEYS3.forEach((k, i) => { TEXT[l][k] = T3[l][i]; });
-KEYS.push(...KEYS2, ...KEYS3);
+for (const l of LANGS) TEXT[l].save = SAVE[l];
+KEYS.push(...KEYS2, ...KEYS3, 'save');
 for (const l of LANGS) TEXT[l].roles = TEXT[l].roles.split(',');
 export { KEYS };
 export const isRtl = l => l === 'ar' || l === 'ur';

@@ -13,7 +13,8 @@ const deg = r => (r * 180 / Math.PI).toFixed(1);
 const people = S.people, LAST = C.staff.length - 1;
 
 // ---- 言語 ----
-let lang = pickLang([new URLSearchParams(location.search).get('lang'), store.get('lang'), ...(navigator.languages || [navigator.language])]);
+const EN_PAGE = /\/en\/(index\.html)?$/.test(location.pathname);   // 英語の公開ページは、端末の言語に関係なく英語で始める
+let lang = pickLang([new URLSearchParams(location.search).get('lang'), EN_PAGE && 'en', store.get('lang'), ...(navigator.languages || [navigator.language])]);
 let tx = TEXT[lang];
 function applyLang(l) {
   lang = l; tx = TEXT[l];
@@ -166,7 +167,7 @@ function showResult() {
   if (won) A.music(null);
   rising = !won; riseT = 0;
   if (!won) for (let i = 0; i <= fallen; i++) marks[i] = { th: people[i].th, fell: true };
-  const c = drawDocument({ tx, rtl: isRtl(lang), marks, won, sheet: over ? sheet : 0, record, top, score: total, best: deg(best), fallen, url: (location.host + location.pathname).replace(/\/(index\.html)?$/, '') });
+  const c = drawDocument({ tx, rtl: isRtl(lang), marks, won, sheet: over ? sheet : 0, record, top, score: total, best: deg(best), fallen, url: (location.host + location.pathname).replace(/\/(en\/)?(index\.html)?$/, '') });
   const img = $('doc');
   img.alt = `${won ? tx.clear : tx.fell} ${won ? `${tx.deep} ${deg(best)}°` : `${tx.count} ${fallen}`} ${tx.score} ${total}`;
   img.style.visibility = 'hidden';
@@ -210,6 +211,11 @@ async function share() {
   }
   toast(tx.copied);
 }
+// 画像ごと共有できない環境（多くのパソコン）では、保存ボタンを出す
+const canSendImage = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.png', { type: 'image/png' })] }); } catch { return false; } })();
+$('save').hidden = canSendImage;
+document.querySelector('.row').classList.toggle('three', !canSendImage);
+$('save').onclick = () => { if (!shotUrl || !shot) return; const a = document.createElement('a'); a.href = shotUrl; a.download = shot.name; document.body.append(a); a.click(); a.remove(); };
 $('start').onclick = () => begin(false); $('over').onclick = () => begin(true); $('retry').onclick = restart; $('share').onclick = share;
 $('home').onclick = () => goTitle(true);
 addEventListener('resize', () => { if (state === 'title') goTitle(true); else if (['ready', 'hold', 'recover', 'between'].includes(state)) focus(cur, true); });
@@ -289,6 +295,14 @@ function frame(now) {
   });
   for (const p of people) if (p.nod > 0 && state !== 'topple') { p.nod -= dt; if (p.i !== cur || state === 'between') p.hop = Math.max(0, Math.sin((.4 - p.nod) / .4 * Math.PI)) * .16; if (p.nod <= 0) p.hop = 0; }
   S.render(dt, time, actor, q);
+  // 漢字の印を読めない人にも誰が上司か分かるよう、日本語以外では頭の上に役職名を出す
+  const tag = $('boss'), on = lang !== 'ja' && state === 'ready';
+  if (on) {
+    const b = people[cur - 1], [x, y] = S.toScreen(b.x, b.h, 0), half = tag.offsetWidth / 2, left = textSide() * innerWidth;
+    if (tag.textContent !== tx.roles[cur - 1]) tag.textContent = tx.roles[cur - 1];
+    tag.style.transform = `translate(${Math.round(Math.max(left + 8, x - half))}px,${Math.round(y - 38)}px)`;
+  }
+  if (tag.hidden === on) tag.hidden = !on;
 }
 
 // ---- 読み込み。音と絵がすべてそろうまで「はじめる」を出さない ----
