@@ -58,4 +58,4 @@ Web 版と同じゲームを Capacitor でアプリにしたもの。パッケ�
 
 ## ライセンス
 
-All rights reserved. 著作権はテックジム株式会社に帰属する。無断での複製・改変・再配布、Web サイトやアプリとしての公開を禁止する。テックジムの受講生が学習目的で複製・改変することは許可する（商用利用は不可。詳しくは `LICENSE`）。three.js は MIT License（`vendor/THREE_LICENSE`）。
+All rights reserved. 著作権はテックジム株式会社に帰属する。無断での複製・改変・再配布、Web サイトやアプリとしての公開を禁止する。テックジムの受講生が学習目的で複製・改変することは許可する（商用利用は不可。詳しくは `LICENSE`）。three.js は MIT License（`vendor/three.LICENSE`）。
