@@ -1,13 +1,13 @@
 // 見た目だけを担当する。影は計算せず板1枚で描き、材質も軽いものだけを使う（スマホ向け）。
-import * as T from '../vendor/three.slim.js?v=dfc448adc4';
-import { CONFIG as C } from './config.js?v=dfc448adc4';
-import { drawSeal } from './doc.js?v=dfc448adc4';
+import * as T from '../vendor/three.slim.js?v=6af6677fe4';
+import { CONFIG as C } from './config.js?v=6af6677fe4';
+import { drawSeal } from './doc.js?v=6af6677fe4';
 
 const MARK_Z = 2.5;
 const RED = 0xd63a26, PAPER = 0xfffaf0, FACE = { left: 0, right: 1, worry: 2, panic: 3, happy: 4, blink: 5, strict: 6, easy: 7, brow: 8 };
 export const isMobile = matchMedia('(pointer:coarse)').matches;
 const seg = isMobile ? 18 : 32;
-let hemi, sun, renderer, scene, camera, ratio, legR, sweat, faceGeo = {};
+let goalLine, hemi, sun, renderer, scene, camera, ratio, legR, sweat, faceGeo = {};
 export const people = [];
 const cam = { x: 0, w: C.camera.width, yaw: C.camera.yaw, y: C.camera.height, ty: 2.7, side: 0 }, goal = { ...cam };
 
@@ -139,6 +139,12 @@ export function init(canvas) {
   legR = new T.Mesh(tint(new T.CylinderGeometry(.06, .06, 1, 6), 0x2b1a14), solid); legR.visible = false; scene.add(legR);
   const drop = tint(new T.SphereGeometry(.08, 6, 5), 0xffffff); drop.scale(1, 1.5, 1);
   sweat = [0, 1, 2].map(() => { const m = new T.Mesh(drop, solid); m.visible = false; scene.add(m); return m; });
+  // 目標の線。体の左の縁がこの線に届けば、上司が満足する
+  goalLine = new T.Group();
+  goalLine.add(new T.Mesh(tint(new T.BoxGeometry(.075, 1, .02).translate(0, .5, 0), 0xffffff), new T.MeshBasicMaterial({ vertexColors: true })),
+    new T.Mesh(tint(new T.SphereGeometry(.15, 12, 8), 0xffffff), new T.MeshBasicMaterial({ vertexColors: true })));
+  goalLine.visible = false; scene.add(goalLine);
+  makePaper();
   resize(); addEventListener('resize', resize);
 }
 
@@ -207,6 +213,50 @@ export function night(k) {
   scene.background.set(RED).lerp(new T.Color(0x3d1220), k);
   hemi.intensity = 2.1 - .75 * k; sun.intensity = 1.9 - .5 * k;
 }
+/** p の足元から th の角度に目標の線を引く。null で消す */
+export function goalAt(p, th) {
+  goalLine.visible = !!p; if (!p) return;
+  goalLine.position.set(p.x - p.r, 0, 0); goalLine.rotation.z = th;
+  const L = p.h + .2; goalLine.children[0].scale.y = L; goalLine.children[1].position.y = L; goalPassed(false);
+}
+export function goalPassed(on) { for (const m of goalLine.children) m.material.color.set(on ? 0xffd23c : 0xffffff); }
+// ---- 紙吹雪と揺れ ---- 1つの形にまとめて描くので、枚数が増えても軽い
+const MAX_PAPER = isMobile ? 100 : 160, bits = [];
+let paper, shakeV = 0, zoomV = 0, turn = 0;
+function makePaper() {
+  const g = new T.PlaneGeometry(1, 1), pos = new Float32Array(MAX_PAPER * 12), col = new Float32Array(MAX_PAPER * 12), idx = new Uint16Array(MAX_PAPER * 6);
+  const set = [0xffd23c, 0xfffaf0, 0xff7a52, 0xffffff, 0xe8b445].map(h => new T.Color(h));
+  for (let i = 0; i < MAX_PAPER; i++) {
+    for (let k = 0; k < 4; k++) { const c = set[i % 5]; col.set([c.r, c.g, c.b], (i * 4 + k) * 3); }
+    idx.set([0, 1, 2, 2, 1, 3].map(n => n + i * 4), i * 6);
+    bits.push({ t: 9 });
+  }
+  g.deleteAttribute('normal'); g.deleteAttribute('uv');
+  g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(new T.BufferAttribute(idx, 1));
+  paper = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: 2 })); paper.frustumCulled = false; paper.visible = false; scene.add(paper);
+}
+/** p のまわりから紙吹雪を n 枚吹き上げる */
+export function burst(p, n) {
+  for (let i = 0; i < Math.min(n, MAX_PAPER); i++) {
+    const b = bits[turn = (turn + 1) % MAX_PAPER], a = Math.random() * 6.283, v = 1.2 + Math.random() * 3.2;
+    Object.assign(b, { t: 0, x: p.x + Math.cos(a) * p.r, y: .3 + Math.random() * p.h * .8, z: Math.sin(a) * p.r + .4, vx: Math.cos(a) * v, vy: 5 + Math.random() * 5, vz: Math.sin(a) * v * .6, r: Math.random() * 6, w: 4 + Math.random() * 8, s: .1 + Math.random() * .1 });
+  }
+}
+export function punch(shake, zoom) { shakeV = shake; zoomV = zoom; }
+export function clearPaper() { bits.forEach(b => { b.t = 9; }); shakeV = zoomV = 0; }
+function movePaper(dt) {
+  const a = paper.geometry.attributes.position, d = a.array; let live = false;
+  bits.forEach((b, i) => {
+    const o = i * 12;
+    if (b.t > 2.2) { d.fill(0, o, o + 12); return; }
+    live = true; b.t += dt; b.vy -= 9 * dt; const drag = Math.exp(-1.6 * dt); b.vx *= drag; b.vz *= drag; if (b.vy < -2.4) b.vy = -2.4;
+    b.x += b.vx * dt; b.y = Math.max(.03, b.y + b.vy * dt); b.z += b.vz * dt; if (b.y > .04) b.r += b.w * dt;
+    const s = b.s * Math.min(1, (2.2 - b.t) * 3), cx = Math.cos(b.r) * s, sy = Math.sin(b.r) * s, q = Math.cos(b.r * .6) * s;
+    d.set([b.x - cx, b.y - sy, b.z - q, b.x + cx, b.y - sy, b.z + q, b.x - cx, b.y + sy + s * .5, b.z - q, b.x + cx, b.y + sy + s * .5, b.z + q], o);
+  });
+  if (live || paper.visible) a.needsUpdate = true;
+  paper.visible = live;
+}
 /** 傾いた角度のまま印を残す */
 export function stamp(p, th) { p.mark.visible = true; p.mark.rotation.y = th; p.ink = 1; }
 export function clearStamps() { people.forEach(p => { p.mark.visible = false; p.ink = 0; }); }
@@ -243,7 +293,10 @@ export function render(dt, time, actor, q) {
   for (const n in cam) cam[n] += (goal[n] - cam[n]) * k;
   for (const p of people) { pose(p, time); if (p.ink > 0) { p.ink = Math.max(0, p.ink - dt * 6); p.mark.scale.setScalar(1 + p.ink * .5); } }
   if (actor) strain(actor, q, time);
-  aim(cam);
+  movePaper(dt);
+  shakeV *= Math.exp(-6 * dt); zoomV *= Math.exp(-4.5 * dt);
+  aim(zoomV > .002 ? { ...cam, w: cam.w * (1 - zoomV) } : cam);
+  if (shakeV > .3) camera.setViewOffset(innerWidth, innerHeight, -cam.side * innerWidth / 2 + Math.sin(time * 71) * shakeV, Math.cos(time * 57) * shakeV, innerWidth, innerHeight);
   renderer.render(scene, camera);
 }
 /** すべての表情と材質を一度描き、遊んでいる途中の引っかかりをなくす */

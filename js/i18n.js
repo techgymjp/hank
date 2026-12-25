@@ -249,37 +249,62 @@ sw: ['Bosi huridhika kwa urahisi', 'Anapenda kuinama kwa chini sana', 'Hajali ka
 ta: ['எளிதில் திருப்தி அடைவார்', 'ஆழ்ந்த வணக்கம் பிடிக்கும்', 'கண்டுகொள்ளவே மாட்டார்', 'அற்புதமான வணக்கம்!', 'நல்ல வணக்கம்', 'இன்னும் கொஞ்சம்…', 'இவ்வளவு தேவையில்லை', 'மதிப்பெண்', 'ஒப்புதல் படிவம்', 'பொருள்: கூட்டங்களைக் குறைப்பதற்கான கூட்டம்', 'மேலதிகாரியின் முகத்தைப் பாருங்கள். சாய்ந்த புருவம் என்றால் ஆழ்ந்த வணக்கம் பிடிக்கும். தூக்கக் கலக்கத்தில் இருப்பவர் கண்டுகொள்ள மாட்டார், லேசாக வணங்கினால் போதும். பதவி உயர உயர, குறைவாக வணங்கினால் போதும்.', 'விழும் முன் கடைசி நொடியில் நிமிர்ந்தால் அற்புதமான வணக்கம். தொடர்ந்து செய்தால் மதிப்பெண் பெருக்கி உயரும்.'],
 };
 // 段階3の文言
-const KEYS3 = ['over', 'sheet', 'best', 'newRec', 'howOver'];
+const KEYS3 = ['over', 'sheet', 'best', 'newRec'];
 const T3 = {
-ja: ['残業', '{n}枚目', '自己ベスト {n}', '新記録！', '「残業」は、倒れるまで書類が続く。1枚終わるごとに、体が速く傾くようになる。浅いおじぎは0点。'],
-en: ['Overtime', 'Sheet {n}', 'Best {n}', 'New record!', 'In Overtime the paperwork never ends until you fall. You lean faster with every sheet, and shallow bows score nothing.'],
-es: ['Horas extra', 'Hoja {n}', 'Récord {n}', '¡Nuevo récord!', 'En Horas extra, el papeleo sigue hasta que te caes. Con cada hoja te inclinas más rápido, y las reverencias poco profundas no dan puntos.'],
-pt: ['Hora extra', 'Folha {n}', 'Recorde {n}', 'Novo recorde!', 'Em Hora extra, a papelada só acaba quando você cai. A cada folha você se inclina mais rápido, e reverências rasas não dão pontos.'],
-de: ['Überstunden', 'Blatt {n}', 'Rekord {n}', 'Neuer Rekord!', 'Bei Überstunden geht der Papierkram weiter, bis du umfällst. Mit jedem Blatt neigst du dich schneller, und flache Verbeugungen bringen keine Punkte.'],
-fr: ['Heures sup', 'Feuille {n}', 'Record {n}', 'Nouveau record !', 'En heures sup, la paperasse continue jusqu’à la chute. À chaque feuille, tu te penches plus vite, et les saluts trop légers ne rapportent rien.'],
-it: ['Straordinari', 'Foglio {n}', 'Record {n}', 'Nuovo record!', 'Negli Straordinari le scartoffie continuano finché non cadi. A ogni foglio ti inclini più in fretta, e gli inchini troppo leggeri non danno punti.'],
-ko: ['야근', '{n}번째 서류', '최고 기록 {n}', '신기록!', '‘야근’에서는 넘어질 때까지 서류가 이어집니다. 한 장이 끝날 때마다 더 빨리 기울고, 얕은 인사는 0점입니다.'],
-'zh-Hant': ['加班', '第{n}張', '最佳紀錄 {n}', '新紀錄！', '「加班」模式中，文件會一直來，直到跌倒為止。每完成一張，傾斜速度就會變快。鞠躬太淺則得0分。'],
-id: ['Lembur', 'Lembar {n}', 'Rekor {n}', 'Rekor baru!', 'Di mode Lembur, dokumen terus berdatangan sampai kamu jatuh. Tiap lembar kamu miring makin cepat, dan bungkukan yang dangkal tidak mendapat poin.'],
-ru: ['Сверхурочные', 'Лист {n}', 'Рекорд {n}', 'Новый рекорд!', 'В режиме «Сверхурочные» бумаги не кончаются, пока не упадёшь. С каждым листом наклон быстрее, а за слабые поклоны очков не дают.'],
-vi: ['Tăng ca', 'Tờ thứ {n}', 'Kỷ lục {n}', 'Kỷ lục mới!', 'Ở chế độ Tăng ca, giấy tờ cứ tiếp tục đến khi bạn ngã. Sau mỗi tờ bạn nghiêng nhanh hơn, và cúi quá nông thì không có điểm.'],
-tr: ['Fazla mesai', '{n}. sayfa', 'Rekor {n}', 'Yeni rekor!', 'Fazla mesaide evrak işi sen düşene kadar bitmez. Her sayfada daha hızlı eğilirsin ve yetersiz selamlar puan getirmez.'],
-th: ['ทำโอที', 'แผ่นที่ {n}', 'สถิติ {n}', 'สถิติใหม่!', 'โหมดทำโอทีมีเอกสารมาเรื่อย ๆ จนกว่าจะล้ม แต่ละแผ่นจะเอนเร็วขึ้น และถ้าโค้งตื้นเกินไปจะไม่ได้คะแนน'],
-ar: ['عمل إضافي', 'الورقة {n}', 'الرقم القياسي {n}', 'رقم قياسي جديد!', 'في العمل الإضافي تستمر الأوراق حتى تسقط. تميل أسرع مع كل ورقة، والانحناءة الخفيفة أكثر من اللازم لا تمنح نقاطًا.'],
-hi: ['ओवरटाइम', 'पन्ना {n}', 'रिकॉर्ड {n}', 'नया रिकॉर्ड!', 'ओवरटाइम में गिरने तक काग़ज़ आते रहते हैं। हर पन्ने के साथ आप तेज़ी से झुकते हैं, और कम झुकने पर अंक नहीं मिलते।'],
-bn: ['ওভারটাইম', 'পাতা {n}', 'রেকর্ড {n}', 'নতুন রেকর্ড!', 'ওভারটাইমে না পড়া পর্যন্ত কাগজ আসতেই থাকে। প্রতি পাতায় আরও দ্রুত ঝুঁকবেন, আর কম ঝুঁকলে পয়েন্ট নেই।'],
-ur: ['اوور ٹائم', 'صفحہ {n}', 'ریکارڈ {n}', 'نیا ریکارڈ!', 'اوور ٹائم میں گرنے تک کاغذات آتے رہتے ہیں۔ ہر صفحے کے ساتھ آپ تیزی سے جھکتے ہیں، اور کم جھکنے پر پوائنٹس نہیں ملتے۔'],
-sw: ['Saa za ziada', 'Karatasi ya {n}', 'Rekodi {n}', 'Rekodi mpya!', 'Katika Saa za ziada, karatasi zinaendelea hadi uanguke. Kila karatasi inakufanya uiname kwa kasi zaidi, na kuinama kidogo mno hakuna alama.'],
-ta: ['கூடுதல் நேரம்', 'தாள் {n}', 'சாதனை {n}', 'புதிய சாதனை!', 'கூடுதல் நேரத்தில், விழும் வரை தாள்கள் வந்துகொண்டே இருக்கும். ஒவ்வொரு தாளுக்கும் வேகமாகச் சாய்வீர்கள். குறைவாக வணங்கினால் மதிப்பெண் இல்லை.'],
+ja: ['残業', '{n}枚目', '自己ベスト {n}', '新記録！'],
+en: ['Overtime', 'Sheet {n}', 'Best {n}', 'New record!'],
+es: ['Horas extra', 'Hoja {n}', 'Récord {n}', '¡Nuevo récord!'],
+pt: ['Hora extra', 'Folha {n}', 'Recorde {n}', 'Novo recorde!'],
+de: ['Überstunden', 'Blatt {n}', 'Rekord {n}', 'Neuer Rekord!'],
+fr: ['Heures sup', 'Feuille {n}', 'Record {n}', 'Nouveau record !'],
+it: ['Straordinari', 'Foglio {n}', 'Record {n}', 'Nuovo record!'],
+ko: ['야근', '{n}번째 서류', '최고 기록 {n}', '신기록!'],
+'zh-Hant': ['加班', '第{n}張', '最佳紀錄 {n}', '新紀錄！'],
+id: ['Lembur', 'Lembar {n}', 'Rekor {n}', 'Rekor baru!'],
+ru: ['Сверхурочные', 'Лист {n}', 'Рекорд {n}', 'Новый рекорд!'],
+vi: ['Tăng ca', 'Tờ thứ {n}', 'Kỷ lục {n}', 'Kỷ lục mới!'],
+tr: ['Fazla mesai', '{n}. sayfa', 'Rekor {n}', 'Yeni rekor!'],
+th: ['ทำโอที', 'แผ่นที่ {n}', 'สถิติ {n}', 'สถิติใหม่!'],
+ar: ['عمل إضافي', 'الورقة {n}', 'الرقم القياسي {n}', 'رقم قياسي جديد!'],
+hi: ['ओवरटाइम', 'पन्ना {n}', 'रिकॉर्ड {n}', 'नया रिकॉर्ड!'],
+bn: ['ওভারটাইম', 'পাতা {n}', 'রেকর্ড {n}', 'নতুন রেকর্ড!'],
+ur: ['اوور ٹائم', 'صفحہ {n}', 'ریکارڈ {n}', 'نیا ریکارڈ!'],
+sw: ['Saa za ziada', 'Karatasi ya {n}', 'Rekodi {n}', 'Rekodi mpya!'],
+ta: ['கூடுதல் நேரம்', 'தாள் {n}', 'சாதனை {n}', 'புதிய சாதனை!'],
 };
 // 段階4の文言
 const SAVE = {ja: '画像を保存', en: 'Save image', es: 'Guardar imagen', pt: 'Salvar imagem', de: 'Bild speichern', fr: 'Enregistrer l’image', it: 'Salva immagine', ko: '이미지 저장', 'zh-Hant': '儲存圖片', id: 'Simpan gambar', ru: 'Сохранить картинку', vi: 'Lưu ảnh', tr: 'Resmi kaydet', th: 'บันทึกภาพ', ar: 'حفظ الصورة', hi: 'तस्वीर सहेजें', bn: 'ছবি সেভ করুন', ur: 'تصویر محفوظ کریں', sw: 'Hifadhi picha', ta: 'படத்தைச் சேமி'};
+// 不決裁と称号の文言
+const KEYS5 = ['lost', 'titles', 'next', 'howReject', 'howOver', 'beat'];
+const T5 = {
+ja: ['不決裁…', '見習い,一人前,おじぎ上手,おじぎ達人,おじぎ名人,おじぎの神', '次の称号まであと {n}点', '白い線まで頭を下げよう。届かないと、その場で不決裁になって終わり。眠そうな上司だけは軽くてよい。最後まで進むと決裁で、得点に応じた称号がもらえる。', '「残業」は、失敗するまで書類が続く。1枚ごとに体が速く傾くようになる。', 'この点数、超えられる？'],
+en: ['Not approved…', 'Trainee,Professional,Skilled Bower,Bowing Expert,Bowing Master,God of Bowing', '{n} points to the next title', 'Bow past the white line. Fall short even once and you are rejected on the spot. Only sleepy bosses accept a light bow. Make it to the end for approval and a title based on your score.', 'In Overtime the paperwork keeps coming until you fail. You lean faster with every sheet.', 'Can you beat my score?'],
+es: ['No aprobado…', 'Aprendiz,Profesional,Hábil reverente,Experto en reverencias,Maestro de reverencias,Dios de las reverencias', '{n} puntos para el próximo título', 'Inclínate más allá de la línea blanca. Si te quedas corto una sola vez, te rechazan al momento. Solo los jefes con cara de sueño aceptan una reverencia leve. Si llegas al final, recibes la aprobación y un título según tus puntos.', 'En Horas extra, el papeleo sigue hasta que falles. Con cada hoja te inclinas más rápido.', '¿Puedes superar mi puntuación?'],
+pt: ['Não aprovado…', 'Aprendiz,Profissional,Bom de reverência,Especialista em reverências,Mestre das reverências,Deus das reverências', 'Faltam {n} pontos para o próximo título', 'Incline-se além da linha branca. Se não alcançar, mesmo uma vez, você é reprovado na hora. Só os chefes com sono aceitam uma reverência leve. Chegando ao fim, você ganha a aprovação e um título conforme os pontos.', 'Em Hora extra, a papelada continua até você falhar. A cada folha você se inclina mais rápido.', 'Consegue superar minha pontuação?'],
+de: ['Nicht genehmigt …', 'Azubi,Profi,Guter Verbeuger,Verbeugungsexperte,Verbeugungsmeister,Gott der Verbeugung', 'Noch {n} Punkte bis zum nächsten Titel', 'Verbeuge dich über die weiße Linie hinaus. Reicht es auch nur einmal nicht, wirst du sofort abgelehnt. Nur schläfrigen Chefs genügt eine leichte Verbeugung. Wer es bis zum Ende schafft, bekommt die Genehmigung und einen Titel nach Punkten.', 'Bei Überstunden kommt neuer Papierkram, bis du scheiterst. Mit jedem Blatt neigst du dich schneller.', 'Schaffst du mehr Punkte?'],
+fr: ['Refusé…', 'Apprenti,Professionnel,Bon salueur,Expert du salut,Maître du salut,Dieu du salut', 'Plus que {n} points avant le prochain titre', 'Incline-toi au-delà de la ligne blanche. Si tu ne l’atteins pas, même une seule fois, tu es refusé sur-le-champ. Seuls les chefs endormis acceptent un léger salut. Va jusqu’au bout pour obtenir l’approbation et un titre selon ton score.', 'En heures sup, la paperasse continue jusqu’à l’échec. À chaque feuille, tu te penches plus vite.', 'Peux-tu battre mon score ?'],
+it: ['Non approvato…', 'Apprendista,Professionista,Bravo negli inchini,Esperto di inchini,Maestro di inchini,Dio degli inchini', '{n} punti al prossimo titolo', 'Inchinati oltre la linea bianca. Se non ci arrivi anche una sola volta, vieni respinto subito. Solo i capi assonnati accettano un inchino leggero. Se arrivi in fondo ottieni l’approvazione e un titolo in base ai punti.', 'Negli Straordinari le scartoffie continuano finché non sbagli. A ogni foglio ti inclini più in fretta.', 'Riesci a battere il mio punteggio?'],
+ko: ['결재 실패…', '수습,한 사람 몫,인사 고수,인사 달인,인사 명인,인사의 신', '다음 칭호까지 {n}점', '흰 선까지 숙이세요. 한 번이라도 닿지 않으면 그 자리에서 결재 실패로 끝납니다. 졸린 상사만 가벼운 인사도 받아 줍니다. 끝까지 가면 결재가 나고 점수에 따라 칭호를 받습니다.', '‘야근’에서는 실패할 때까지 서류가 이어집니다. 한 장마다 더 빨리 기웁니다.', '이 점수, 넘을 수 있어?'],
+'zh-Hant': ['未核准…', '見習生,獨當一面,鞠躬好手,鞠躬達人,鞠躬大師,鞠躬之神', '距離下一個稱號還差{n}分', '彎腰要彎到白線。只要有一次沒到，就會當場不予核准，遊戲結束。只有一臉睏意的上司接受輕輕鞠躬。走到最後即可獲得核准，並依得分獲得稱號。', '「加班」模式中，文件會一直來，直到失敗為止。每張都會讓你傾斜得更快。', '你能超越這個分數嗎？'],
+id: ['Tidak disetujui…', 'Magang,Profesional,Jago membungkuk,Pakar membungkuk,Master membungkuk,Dewa membungkuk', '{n} poin lagi ke gelar berikutnya', 'Membungkuklah melewati garis putih. Sekali saja tidak sampai, kamu langsung ditolak. Hanya atasan yang mengantuk menerima bungkukan ringan. Sampai akhir, kamu disetujui dan mendapat gelar sesuai skor.', 'Di mode Lembur, dokumen terus berdatangan sampai kamu gagal. Tiap lembar kamu miring makin cepat.', 'Bisa kalahkan skorku?'],
+ru: ['Не утверждено…', 'Стажёр,Профессионал,Умелец поклонов,Эксперт по поклонам,Мастер поклонов,Бог поклонов', 'До следующего звания: {n}', 'Наклонись дальше белой линии. Не дотянешь хоть раз — сразу отказ. Только сонным начальникам хватает лёгкого поклона. Дойдёшь до конца — получишь утверждение и звание по очкам.', 'В режиме «Сверхурочные» бумаги идут, пока не ошибёшься. С каждым листом наклон быстрее.', 'Сможешь набрать больше?'],
+vi: ['Không được duyệt…', 'Tập sự,Chuyên nghiệp,Khéo cúi chào,Chuyên gia cúi chào,Bậc thầy cúi chào,Thần cúi chào', 'Còn {n} điểm tới danh hiệu tiếp theo', 'Hãy cúi qua vạch trắng. Chỉ một lần không tới là bị từ chối ngay. Chỉ sếp buồn ngủ mới chấp nhận cúi nhẹ. Đi đến cuối sẽ được phê duyệt và nhận danh hiệu theo điểm.', 'Ở chế độ Tăng ca, giấy tờ cứ tiếp tục đến khi bạn thất bại. Mỗi tờ bạn nghiêng nhanh hơn.', 'Bạn vượt được điểm này không?'],
+tr: ['Onaylanmadı…', 'Stajyer,Profesyonel,Usta selamcı,Selam uzmanı,Selam üstadı,Selam tanrısı', 'Sonraki unvana {n} puan', 'Beyaz çizgiyi geçecek kadar eğil. Bir kez bile yetişemezsen anında reddedilirsin. Yalnızca uykulu patronlar hafif bir selamı kabul eder. Sona ulaşırsan onay ve puanına göre bir unvan alırsın.', 'Fazla mesaide evrak, sen hata yapana kadar gelir. Her sayfada daha hızlı eğilirsin.', 'Puanımı geçebilir misin?'],
+th: ['ไม่อนุมัติ…', 'เด็กฝึกงาน,มืออาชีพ,คนโค้งเก่ง,ผู้เชี่ยวชาญการโค้ง,ปรมาจารย์การโค้ง,เทพแห่งการโค้ง', 'อีก {n} คะแนนถึงฉายาถัดไป', 'โค้งให้เลยเส้นสีขาว ถ้าไม่ถึงแม้แต่ครั้งเดียวจะไม่ได้รับอนุมัติและจบเกมทันที มีแต่หัวหน้าที่ดูง่วงเท่านั้นที่ยอมให้โค้งเบา ๆ ไปจนสุดจะได้รับอนุมัติพร้อมฉายาตามคะแนน', 'โหมดทำโอทีมีเอกสารมาเรื่อย ๆ จนกว่าจะพลาด แต่ละแผ่นจะเอนเร็วขึ้น', 'ทำคะแนนชนะฉันได้ไหม'],
+ar: ['لم تتم الموافقة…', 'متدرب,محترف,ماهر في الانحناء,خبير الانحناء,أستاذ الانحناء,أسطورة الانحناء', 'بقي {n} نقطة على اللقب التالي', 'انحنِ إلى ما بعد الخط الأبيض. إذا لم تصل إليه ولو مرة واحدة تُرفض فورًا وتنتهي اللعبة. المدير الناعس وحده يقبل انحناءة خفيفة. إذا وصلت إلى النهاية تحصل على الموافقة ولقب بحسب نقاطك.', 'في العمل الإضافي تستمر الأوراق حتى تخطئ. تميل أسرع مع كل ورقة.', 'هل يمكنك تجاوز نقاطي؟'],
+hi: ['मंज़ूरी नहीं मिली…', 'प्रशिक्षु,पेशेवर,झुकने में माहिर,झुकने के विशेषज्ञ,झुकने के उस्ताद,झुकने के सम्राट', 'अगले ख़िताब तक {n} अंक', 'सफ़ेद रेखा के पार तक झुकें। एक बार भी कम पड़े तो उसी समय नामंज़ूर और खेल ख़त्म। सिर्फ़ उनींदे बॉस हल्का झुकना मान लेते हैं। अंत तक पहुँचने पर मंज़ूरी और अंकों के हिसाब से ख़िताब मिलेगा।', 'ओवरटाइम में चूकने तक काग़ज़ आते रहते हैं। हर पन्ने के साथ आप तेज़ी से झुकते हैं।', 'क्या आप मेरा स्कोर तोड़ सकते हैं?'],
+bn: ['অনুমোদন হয়নি…', 'শিক্ষানবিশ,পেশাদার,ঝোঁকায় দক্ষ,ঝোঁকার বিশেষজ্ঞ,ঝোঁকার ওস্তাদ,ঝোঁকার সম্রাট', 'পরের খেতাব পেতে আরও {n} পয়েন্ট', 'সাদা দাগ পেরিয়ে ঝুঁকুন। একবারও না পৌঁছালে সঙ্গে সঙ্গে বাতিল, খেলা শেষ। শুধু ঘুম ঘুম বস হালকা ঝোঁক মেনে নেন। শেষ পর্যন্ত গেলে অনুমোদন আর পয়েন্ট অনুযায়ী খেতাব পাবেন।', 'ওভারটাইমে ভুল না করা পর্যন্ত কাগজ আসতেই থাকে। প্রতি পাতায় আরও দ্রুত ঝুঁকবেন।', 'আমার স্কোর ছাড়াতে পারবেন?'],
+ur: ['منظوری نہیں ملی…', 'زیرِ تربیت,پیشہ ور,جھکنے میں ماہر,جھکنے کے خصوصی ماہر,جھکنے کے استاد,جھکنے کے بادشاہ', 'اگلے خطاب تک {n} پوائنٹس', 'سفید لکیر سے آگے تک جھکیں۔ ایک بار بھی کم رہے تو فوراً نامنظور اور کھیل ختم۔ صرف اونگھتے باس ہلکا جھکاؤ مان لیتے ہیں۔ آخر تک پہنچیں تو منظوری اور پوائنٹس کے مطابق خطاب ملے گا۔', 'اوور ٹائم میں غلطی ہونے تک کاغذات آتے رہتے ہیں۔ ہر صفحے کے ساتھ آپ تیزی سے جھکتے ہیں۔', 'کیا آپ میرا اسکور توڑ سکتے ہیں؟'],
+sw: ['Haijaidhinishwa…', 'Mwanafunzi,Mtaalamu,Hodari wa kuinama,Mbobezi wa kuinama,Bingwa wa kuinama,Mfalme wa kuinama', 'Alama {n} kufikia cheo kinachofuata', 'Inama kupita mstari mweupe. Usipoufikia hata mara moja, unakataliwa papo hapo. Mabosi wenye usingizi tu ndio hukubali kuinama kidogo. Ukifika mwisho utapata idhini na cheo kulingana na alama.', 'Katika Saa za ziada, karatasi zinaendelea hadi ukosee. Kila karatasi unainama kwa kasi zaidi.', 'Unaweza kushinda alama zangu?'],
+ta: ['ஒப்புதல் இல்லை…', 'பயிற்சியாளர்,தொழில்முறையாளர்,வணக்கத்தில் கைதேர்ந்தவர்,வணக்க நிபுணர்,வணக்க வல்லுநர்,வணக்கச் சக்கரவர்த்தி', 'அடுத்த பட்டத்திற்கு இன்னும் {n} புள்ளிகள்', 'வெள்ளைக் கோட்டைத் தாண்டி வணங்குங்கள். ஒரு முறை எட்டாவிட்டாலும் உடனே நிராகரிக்கப்பட்டு ஆட்டம் முடியும். தூக்கக் கலக்கத்தில் இருப்பவர் மட்டுமே லேசான வணக்கத்தை ஏற்பார். கடைசி வரை சென்றால் ஒப்புதலும் மதிப்பெண்ணுக்கேற்ற பட்டமும் கிடைக்கும்.', 'கூடுதல் நேரத்தில், தவறும் வரை தாள்கள் வந்துகொண்டே இருக்கும். ஒவ்வொரு தாளுக்கும் வேகமாகச் சாய்வீர்கள்.', 'என் மதிப்பெண்ணை முந்த முடியுமா?'],
+};
 export const LANGS = Object.keys(T);
 export const TEXT = Object.fromEntries(LANGS.map(l => [l, Object.fromEntries(KEYS.map((k, i) => [k, T[l][i]]))]));
 for (const l of LANGS) KEYS2.forEach((k, i) => { TEXT[l][k] = T2[l][i]; });
 for (const l of LANGS) KEYS3.forEach((k, i) => { TEXT[l][k] = T3[l][i]; });
 for (const l of LANGS) TEXT[l].save = SAVE[l];
-KEYS.push(...KEYS2, ...KEYS3, 'save');
+for (const l of LANGS) KEYS5.forEach((k, i) => { TEXT[l][k] = k === 'titles' ? T5[l][i].split(',') : T5[l][i]; });
+KEYS.push(...KEYS2, ...KEYS3, ...KEYS5, 'save');
 for (const l of LANGS) TEXT[l].roles = TEXT[l].roles.split(',');
 export { KEYS };
 export const isRtl = l => l === 'ar' || l === 'ur';

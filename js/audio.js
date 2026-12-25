@@ -68,6 +68,17 @@ RECIPES.night = () => tune(100,
   [69, 0, 0, 72, 0, 76, 0, 0, 74, 72, 0, 69, 0, 0, 67, 0, 69, 0, 0, 72, 0, 77, 76, 0, 74, 0, 71, 0, 0, 0, 0, 0,
    69, 0, 0, 72, 0, 76, 0, 79, 77, 76, 0, 74, 0, 72, 0, 0, 71, 0, 74, 0, 68, 0, 71, 0, 69, 0, 0, 0, 0, 0, 0, 0],
   [45, 52, 45, 52, 43, 50, 43, 50, 41, 48, 41, 48, 40, 47, 40, 47, 45, 52, 45, 52, 41, 48, 41, 48, 40, 47, 40, 44, 45, 52, 45, 0], [.8, 0, 0, .5]);
+RECIPES.drum = () => { // 太鼓
+  const d = new Float32Array(.6 * R | 0), r = rng(41); let p = 0, lp = 0;
+  for (let i = 0; i < d.length; i++) { const t = i / R; p += 6.2832 * (62 + 95 * Math.exp(-22 * t)) / R; lp += (r() - lp) * .4; d[i] = .95 * Math.sin(p) * Math.exp(-6.5 * t) + lp * .7 * Math.exp(-55 * t); }
+  return d;
+};
+RECIPES.cheer = () => { // 見事：駆け上がる和音と、はじけるシンバル
+  const d = new Float32Array(1.0 * R | 0), r = rng(67); let hp = 0;
+  [[0, 523], [.05, 659], [.1, 784], [.15, 1047], [.15, 1319]].forEach(([s, f]) => { for (let i = s * R | 0; i < d.length; i++) { const t = i / R - s; d[i] += .15 * (Math.sin(6.2832 * f * t) + .4 * Math.sin(12.566 * f * t) + .2 * Math.sin(18.85 * f * t)) * Math.exp(-5 * t) * Math.min(1, t * 500); } });
+  for (let i = 0; i < d.length; i++) { const x = r(); hp += (x - hp) * .6; d[i] += (x - hp) * .3 * Math.exp(-6 * i / R); }
+  return d;
+};
 RECIPES.record = () => { // 新記録
   const d = new Float32Array(1.1 * R | 0);
   [[0, 784], [.1, 988], [.2, 1175], [.32, 1568]].forEach(([s, f]) => { for (let i = s * R | 0; i < d.length; i++) { const t = i / R - s; d[i] += .2 * Math.sin(6.2832 * f * t) * Math.exp(-5 * t) * Math.min(1, t * 400); } });

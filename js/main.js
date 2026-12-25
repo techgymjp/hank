@@ -1,10 +1,10 @@
-import { CONFIG as C } from './config.js?v=dfc448adc4';
-import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=dfc448adc4';
-import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=dfc448adc4';
-import { judge, dealPrefs, tired } from './score.js?v=dfc448adc4';
-import { drawDocument } from './doc.js?v=dfc448adc4';
-import * as S from './scene.js?v=dfc448adc4';
-import * as A from './audio.js?v=dfc448adc4';
+import { CONFIG as C } from './config.js?v=6af6677fe4';
+import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=6af6677fe4';
+import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=6af6677fe4';
+import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=6af6677fe4';
+import { drawDocument } from './doc.js?v=6af6677fe4';
+import * as S from './scene.js?v=6af6677fe4';
+import * as A from './audio.js?v=6af6677fe4';
 
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem('hanko.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('hanko.' + k, v); } catch {} } };
@@ -37,8 +37,10 @@ let pressAt = 0, releaseAt = 0, steps = 0, wait = 0, creakAt = 0;
 let landed = false, acc = 0, rising = false, riseT = 0, front = 0;
 let prefs = dealPrefs(), streak = 0, total = 0, marks = [];
 let over = false, sheet = 1, top = 0, beaten = false; // 残業か、何枚目か、自己ベスト、今回更新したか
+let lost = false, passed = false;  // 浅すぎて終わったか、目標の線を越えたか
 let body = null;                  // いまの人の動き（残業では速くなる）
 let lockAt = 0, tapAt = 0;
+let rank = null;
 let shot = null, shotUrl = '';     // 書類の画像
 let hinted = false, fellAt = 0;
 
@@ -53,7 +55,7 @@ function focus(i, snap) { const p = people[i], n = people[i - 1]; S.look(S.fit({
 const headRoom = () => wide() ? 24 : innerHeight < 600 ? 222 : innerHeight < 700 ? 268 : 316;
 
 function goTitle(snap) {
-  A.music(null); S.night(0);
+  A.music(null); S.night(0); S.goalAt(null);
   state = 'title'; screen('title'); S.calm(); S.clearStamps();
   people.forEach(p => { p.th = p.hop = 0; S.setFace(p, 'left'); });
   rising = false;
@@ -62,12 +64,16 @@ function goTitle(snap) {
 const bestKey = () => over ? 'best.over' : 'best.normal';
 function begin(mode) { over = mode; restart(); }
 function newSheet() { prefs = dealPrefs(); marks = C.staff.map(() => null); S.clearStamps(); S.night(over ? Math.min(1, .25 + (sheet - 1) * C.overtime.dark) : 0); showInfo(); }
+function addScore(n) {
+  total += n; $('score').textContent = total;
+  if (top && !beaten && total > top) { beaten = true; showInfo(); A.play('record', 1, .6); }
+}
 function showInfo() {
   $('info').textContent = [over && fmt(tx.sheet, { n: sheet }), top && !beaten && fmt(tx.best, { n: top }), beaten && tx.newRec].filter(Boolean).join('　');
   $('info').className = beaten ? 'rec' : '';
 }
 function restart() {
-  streak = total = 0; sheet = 1; shot = null; beaten = false; top = +store.get(bestKey()) || 0; $('score').textContent = 0;
+  streak = total = 0; lost = false; sheet = 1; shot = null; beaten = false; top = +store.get(bestKey()) || 0; $('score').textContent = 0;
   newSheet(); A.music(over ? 'night' : 'day');
   best = 0; won = false; fallen = 0; rising = false; hinted = false;
   people.forEach(p => { p.th = p.hop = 0; });
@@ -77,7 +83,8 @@ function restart() {
 }
 function setTurn(i, snap) {
   cur = i; state = 'ready'; lean = newLean(); body = over ? tired(people[i].t, sheet) : people[i].t; limit = limitOf(people[i].t); A.hush(1);
-  S.calm(); focus(i, snap);
+  const need = needOf(i, prefs[i - 1]); passed = false; S.goalAt(need ? people[i] : null, need * limit);
+  S.calm(); if (snap) S.clearPaper(); focus(i, snap);
   people.forEach((p, k) => S.setFace(p, k < i ? bossFace(k) : 'left'));
   $('who').textContent = tx.roles[i];
   $('pref').textContent = tx[PREF[prefs[i - 1]]]; $('pref').className = prefs[i - 1];
@@ -120,26 +127,42 @@ document.addEventListener('touchmove', e => { if (document.body.dataset.screen !
 
 // ---- 結果 ----
 function bowed() {
-  best = Math.max(best, lean.max); hinted = true;
-  const j = judge(lean.max / limit, C.staff[cur].need, prefs[cur - 1], streak, over);
-  streak = j.streak; total += j.points; marks[cur] = { th: lean.max };
-  S.stamp(people[cur], lean.max);
-  $('score').textContent = total;
-  if (top && !beaten && total > top) { beaten = true; showInfo(); A.play('record', 1, .6); }
+  best = Math.max(best, lean.max);
+  const j = judge(lean.max / limit, C.staff[cur].need, prefs[cur - 1], streak);
+  const back = j.verdict === 'shallow';       // 浅すぎたら、その場で不決裁
+  streak = j.streak; lost = back; hinted ||= !back;   // うまくいくまでは、次の回でも操作の見本を出す
+  if (!back) { addScore(j.points); marks[cur] = { th: lean.max }; S.stamp(people[cur], lean.max); }
   $('verdict').textContent = tx[j.verdict];
-  $('points').textContent = `+${j.points}` + (j.mult > 1 ? `  ×${j.mult}` : '');
+  $('points').textContent = back ? '✕' : `+${j.points}` + (j.mult > 1 ? `  ×${j.mult}` : '');
   $('verdict').className = 'show ' + j.verdict;
   state = 'between'; wait = C.nextWait;
-  people[cur].th = 0; S.calm(); A.hush(1); S.setFace(people[cur], 'happy');
+  people[cur].th = 0; S.calm(); A.hush(1); S.setFace(people[cur], back ? 'worry' : 'happy');
+  S.goalAt(null);
   S.setFace(people[cur - 1], j.verdict === 'shallow' ? 'brow' : j.verdict === 'great' ? 'happy' : bossFace(cur - 1));
   if (j.verdict !== 'shallow') people[cur - 1].nod = .4;
   $('angle').textContent = deg(lean.max) + '°'; $('angle').className = 'show';
   $('left').textContent = fmt(tx.left, { d: deg(limit - lean.max) }); $('left').className = 'show';
-  A.play('stamp'); if (j.verdict === 'great') A.play('good', 1 + .12 * j.mult, .7); else if (j.verdict === 'ok') A.play('good', .85, .3);
+  if (back) { A.play('paper', .8); A.play('clack', .5, .7); } else A.play('stamp');
+  if (j.verdict === 'great') { cheer(j.mult); wait = C.fx.wait; } else if (j.verdict === 'ok') { A.play('good', .85, .5); S.burst(people[cur], 12); }
   if (navigator.vibrate) navigator.vibrate(12);
 }
+/** 見事なおじぎの演出。n=続いた回数（倍率）。揺れ、寄り、集中線、紙吹雪、太鼓を重ね、続くほど強くする */
+function cheer(n, who = people[cur]) {
+  const F = C.fx, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  S.burst(who, F.paper + F.paperUp * (n - 1));
+  if (!calm) {
+    S.punch(F.shake + F.shakeUp * (n - 1), F.zoom + F.zoomUp * (n - 1));
+    const [x, y] = S.toScreen(who.x, who.h * .6, 0), e = $('rays');
+    e.style.setProperty('--x', `${x}px`); e.style.setProperty('--y', `${y}px`); e.style.setProperty('--a', Math.min(1, .5 + n * .1));
+    e.className = ''; void e.offsetWidth; e.className = 'go';
+  }
+  $('verdict').style.setProperty('--s', 1 + n * .07);
+  A.play('drum', 1.1 - n * .04, 1); A.play('cheer', 1 + (n - 1) * .122, .9);
+  if (n > 2) setTimeout(() => A.play('drum', 1.25, .8), 130);
+  if (navigator.vibrate) navigator.vibrate(n > 2 ? [30, 40, 60] : 35);
+}
 function fall() {
-  state = 'topple'; fellAt = performance.now(); fallen = cur; front = cur; landed = false; acc = 0;
+  state = 'topple'; fellAt = performance.now(); fallen = cur; S.goalAt(null); front = cur; landed = false; acc = 0;
   people[cur].th = lean.th; startTopple(people, cur, lean.om);
   S.calm(); S.setFace(people[cur], 'panic'); A.music(null);
   $('who').textContent = $('pref').textContent = ''; $('hint').hidden = true;
@@ -164,12 +187,14 @@ function showResult() {
   state = 'result'; screen('result'); lock();
   const record = total > top; if (record) store.set(bestKey(), total);
   if (record && !beaten) A.play('record', 1, .6);
-  if (won) A.music(null);
-  rising = !won; riseT = 0;
-  if (!won) for (let i = 0; i <= fallen; i++) marks[i] = { th: people[i].th, fell: true };
-  const c = drawDocument({ tx, rtl: isRtl(lang), marks, won, sheet: over ? sheet : 0, record, top, score: total, best: deg(best), fallen, url: (location.host + location.pathname).replace(/\/(en\/)?(index\.html)?$/, '') });
+  if (won || lost) A.music(null);
+  rank = won || over ? rankOf(total, over) : null;    // 称号は決裁できたとき（残業はいつでも）
+
+  rising = !won && !lost; riseT = 0;
+  if (!won && !lost) for (let i = 0; i <= fallen; i++) marks[i] = { th: people[i].th, fell: true };
+  const c = drawDocument({ rank, lost, tx, rtl: isRtl(lang), marks, won, sheet: over ? sheet : 0, record, top, score: total, best: deg(best), fallen, url: (location.host + location.pathname).replace(/\/(en\/)?(index\.html)?$/, '') });
   const img = $('doc');
-  img.alt = `${won ? tx.clear : tx.fell} ${won ? `${tx.deep} ${deg(best)}°` : `${tx.count} ${fallen}`} ${tx.score} ${total}`;
+  img.alt = `${rank ? tx.titles[rank.i] + ' ' : ''}${won ? tx.clear : lost ? tx.lost : tx.fell} ${won || lost ? `${tx.deep} ${deg(best)}°` : `${tx.count} ${fallen}`} ${tx.score} ${total}`;
   img.style.visibility = 'hidden';
   $('paper').querySelector('canvas')?.remove(); $('paper').prepend(c);  // 画像の変換を待たずに、まず描いたものを見せる
   const mine = marks;                                   // すぐやり直した場合、古い画像は使わない
@@ -198,7 +223,7 @@ let toastT;
 function toast(s) { $('toast').textContent = s; $('toast').className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').className = ''; }, 1800); }
 async function share() {
   const url = lang === 'ja' ? C.shareUrl : C.shareUrlOther;
-  const text = `${fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${over ? `${tx.over} ${fmt(tx.sheet, { n: sheet })} / ` : ''}${tx.score} ${total}\n${tx.title}`;
+  const text = `${rank ? `【${tx.titles[rank.i]}】` : ''}${lost ? tx.lost : fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${over ? `${tx.over} ${fmt(tx.sheet, { n: sheet })} / ` : ''}${tx.score} ${total}\n${tx.beat}\n${tx.title}`;
   if (navigator.share) {
     // 画像付きで送ると url を捨てるアプリがあるため、本文にも入れる
     const withImage = shot && navigator.canShare?.({ files: [shot] });
@@ -248,6 +273,7 @@ function frame(now) {
     else if (lean.done) bowed();
     else {
       actor = p; q = lean.th / limit; p.th = lean.th;
+      if (!passed && lean.max / limit >= needOf(cur, prefs[cur - 1]) && prefs[cur - 1] !== 'easy') { passed = true; S.goalPassed(true); A.play('pop', 1.5, .5); }
       S.setFace(p, q > C.warn.panic ? 'panic' : q > C.warn.creak ? 'worry' : 'left');
       A.hush(q > C.warn.creak ? Math.max(.08, 1 - (q - C.warn.creak) * 2.2) : 1);
       if (q > C.warn.creak && time > creakAt) {
@@ -257,7 +283,8 @@ function frame(now) {
     }
   } else if (state === 'between') {
     if ((wait -= dt) <= 0) {
-      if (cur > 1) { S.setFace(people[cur], 'left'); setTurn(cur - 1); }
+      if (lost) { fallen = 0; S.look({ x: people[Math.max(1, cur)].x, w: 7, ty: under(-2.3) }); showResult(); }
+      else if (cur > 1) { S.setFace(people[cur], 'left'); setTurn(cur - 1); }
       else { // 10人目の会長は、誰にも頭を下げず、まっすぐ押すだけ
         state = 'final'; cur = 0; riseT = 0; S.calm(); S.setFace(people[1], 'left');
         S.look(S.fit({ x: people[0].x + .4, w: 5.4, yaw: .25, side: textSide() }, people[0].x, headRoom()));
@@ -269,10 +296,12 @@ function frame(now) {
   } else if (state === 'final') {
     const p = people[0], was = riseT; riseT += dt;
     p.hop = riseT > .55 && riseT < .95 ? Math.sin((riseT - .55) / .4 * Math.PI) * .7 : 0;
-    if (was < .95 && riseT >= .95) { marks[0] = { th: 0 }; S.stamp(p, 0); A.play('boom', 1.4); A.play('stamp'); if (navigator.vibrate) navigator.vibrate(40); }
-    if (riseT > 1.5 && over) { // 残業は次の書類へ
+    if (was < .95 && riseT >= .95) { marks[0] = { th: 0 }; S.stamp(p, 0);
+      const bonus = C.clearBonus; addScore(bonus);
+      $('verdict').textContent = tx.clear; $('points').textContent = `+${bonus}`; $('verdict').className = 'show great'; cheer(C.score.maxMult, p); A.play('boom', 1.4); A.play('stamp'); if (navigator.vibrate) navigator.vibrate(40); }
+    if (riseT > 2 && over) { // 残業は次の書類へ
       sheet++; people.forEach(q => { q.hop = 0; }); newSheet(); setTurn(LAST, true); A.play('paper');
-    } else if (riseT > 1.6) { won = true; S.look({ x: people[1].x, w: 7, ty: under(-2.3) }); people.forEach(p => S.setFace(p, 'happy')); showResult(); }
+    } else if (riseT > 2) { won = true; S.look({ x: people[1].x, w: 7, ty: under(-2.3) }); people.forEach(p => S.setFace(p, 'happy')); showResult(); }
   } else if (state === 'topple') {
     acc += dt * (people[0].falling && !landed ? C.topple.slow : 1);
     while (acc >= C.step) { acc -= C.step; stepTopple(people, fallen, onHit, onLand); }

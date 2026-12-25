@@ -1,5 +1,5 @@
 // 印影と、結果に出す決裁書の画像を描く。
-import { CONFIG as C } from './config.js?v=dfc448adc4';
+import { CONFIG as C } from './config.js?v=6af6677fe4';
 const RED = '#d63a26', INK = '#2b1a14';
 
 /** 役職名だけの架空の印。中心(0,0)、半径r */
@@ -19,7 +19,7 @@ function fit(g, text, x, y, width, size, weight = 800) {
   g.fillText(text, x, y);
 }
 /**
- * o = { tx, rtl, marks:[{th, fell}|null]（0が会長）, won, score, best, fallen, url, sheet（残業の枚数。通常は0）, record, top（自己ベスト） }
+ * o = { tx, rtl, marks:[{th, fell}|null]（0が会長）, won, score, best, fallen, url, lost（浅すぎて終わった）, rank（称号。なければ null）, sheet（残業の枚数。通常は0）, record, top（自己ベスト） }
  * 傾きは遊んだ結果をそのまま使う
  */
 export function drawDocument(o) {
@@ -33,14 +33,20 @@ export function drawDocument(o) {
   g.fillStyle = '#ddd2bf'; g.fillRect(L, 208, R - L, 3);
 
   // 結果
-  text(o.won ? tx.clear : tx.fell, 'from', 296, 560, 58, RED, 900);
-  text(o.won ? `${tx.deep} \u2068${o.best}°\u2069` : `${tx.count} \u2068${o.fallen}\u2069`, 'from', 356, 560, 34, INK, 700);
-  text(o.record ? tx.newRec : tx.score, 'to', 256, 340, o.record ? 38 : 30, o.record ? RED : INK, o.record ? 900 : 700);
-  text(String(o.score), 'to', 346, 330, 100, INK, 900);
-  if (!o.record && o.top) text(tx.best.replace('{n}', o.top), 'to', 382, 340, 25, INK, 600);
+  // 称号がもらえた回は称号を大きく、そうでなければ何が起きたかを大きく書く
+  const what = o.won ? tx.clear : o.lost ? tx.lost : tx.fell;
+  text(o.rank ? tx.titles[o.rank.i] : what, 'from', 266, 560, 58, RED, 900);
+  text(`${o.rank ? what + '　' : ''}${o.won || o.lost ? `${tx.deep} \u2068${o.best}°\u2069` : `${tx.count} \u2068${o.fallen}\u2069`}`, 'from', 312, 560, 32, INK, 700);
+  if (o.rank) {
+    const stars = '★'.repeat(o.rank.i + 1) + '☆'.repeat(5 - o.rank.i);
+    text(`${stars}${o.rank.rest ? '　' + tx.next.replace('{n}', o.rank.rest) : ''}`, 'from', 396, 948, 38, INK, 900);
+  }
+  text(o.record ? tx.newRec : tx.score, 'to', 246, 340, o.record ? 38 : 30, o.record ? RED : INK, o.record ? 900 : 700);
+  text(String(o.score), 'to', 328, 330, 92, INK, 900);
+  if (!o.record && o.top) text(tx.best.replace('{n}', o.top), 'to', 358, 340, 25, INK, 600);
 
   // 押印欄。上段の左端が会長、下段の右端が新人
-  const w = (R - L) / 5, top = 396, head = 46, h = 288;
+  const w = (R - L) / 5, top = 418, head = 46, h = 277;
   g.strokeStyle = INK; g.lineWidth = 3;
   for (let i = 0; i < 10; i++) {
     const x = L + (i % 5) * w, y = top + (i / 5 | 0) * h;
@@ -51,7 +57,7 @@ export function drawDocument(o) {
   }
   o.marks.forEach((m, i) => {
     if (!m) return;
-    const x = L + (i % 5 + .5) * w, y = top + (i / 5 | 0) * h + head + 104, r = 46 + 17 * C.types[C.staff[i].type].w;
+    const x = L + (i % 5 + .5) * w, y = top + (i / 5 | 0) * h + head + 98, r = 46 + 17 * C.types[C.staff[i].type].w;
     g.save();
     if (m.fell) { // 倒れた印は、左へこすれた跡になる
       g.translate(x + 12, y + 22 + (i * 37 % 5) * 6 - 12); g.globalAlpha = .1;

@@ -17,18 +17,19 @@ export const CONFIG = {
     squat:  { w: 1.90, h: 2.2, push: 0.34, surge: 0.62, brace: 1.90, spring: 2.2, color: 0x642f1b }, // ほとんど傾かない
     square: { w: 1.70, h: 2.9, square: true, color: 0x33211c },                                       // まっすぐ立つだけ
   },
-  // 左端の会長から、右端の新人まで。need=上司が満足する深さ（限界に対する割合）。出世するほど浅くてよい
+  // 左端の会長から、右端の新人まで。need=上司が満足する深さ（限界に対する割合）。届かないとその場で終わり。
+  // 最初の数人は練習を兼ねて浅め、中ほどが深く、出世した後はまた浅くてよい
   staff: [
     { seal: '会長', type: 'square' },
-    { seal: '社長', type: 'squat',  need: 0.35 },
-    { seal: '専務', type: 'stout',  need: 0.42 },
-    { seal: '部長', type: 'heavy',  need: 0.46 },
-    { seal: '次長', type: 'thin',   need: 0.50 },
-    { seal: '課長', type: 'wide',   need: 0.54 },
-    { seal: '係長', type: 'normal', need: 0.58 },
-    { seal: '主任', type: 'thin',   need: 0.62 },
-    { seal: '社員', type: 'normal', need: 0.66 },
-    { seal: '新人', type: 'thin',   need: 0.70 },
+    { seal: '社長', type: 'squat',  need: 0.40 },
+    { seal: '専務', type: 'stout',  need: 0.50 },
+    { seal: '部長', type: 'heavy',  need: 0.50 },
+    { seal: '次長', type: 'thin',   need: 0.55 },
+    { seal: '課長', type: 'wide',   need: 0.55 },
+    { seal: '係長', type: 'normal', need: 0.60 },
+    { seal: '主任', type: 'thin',   need: 0.58 },
+    { seal: '社員', type: 'normal', need: 0.54 },
+    { seal: '新人', type: 'thin',   need: 0.48 },
   ],
   // 上司の好み。人数は毎回同じで、誰がどれかは毎回変わる（最初の上司だけは必ず「ふつう」）
   prefs: { strict: 3, easy: 2 },
@@ -38,7 +39,6 @@ export const CONFIG = {
     maxMult: 5,           // 見事を続けたときの倍率の上限
     strictNeed: 0.72, strictBonus: 1.5, // 深いのが好きな上司
     easyPoints: 50, easyDeep: 0.6,      // 気にしない上司。深くしても同じ点
-    shallow: 0.3,         // 浅すぎたときに掛ける
   },
   gap: 1.9,               // 隣の人とのすき間
 
@@ -53,7 +53,12 @@ export const CONFIG = {
     settle: 0.45,         // 会長が倒れてから結果を出すまで
     rise: 0.75,           // 結果を出してから起き上がるまで
   },
-  // 残業：倒れるまで続く。1枚ごとに傾く勢いが faster ずつ増え、maxFast 倍で止まる
+  clearBonus: 500,        // 決裁までたどり着いたときの得点
+  // よいおじぎの演出。見事が続くほど（最大 score.maxMult 倍まで）激しくなる
+  fx: { shake: 7, shakeUp: 4, paper: 26, paperUp: 16, zoom: 0.10, zoomUp: 0.025, wait: 1.2 },
+  // 称号の境目になる得点（下から順に6段階）
+  ranks: { normal: [0, 900, 1400, 2000, 2600, 3200], over: [0, 2000, 5000, 9000, 15000, 25000] },
+  // 残業：失敗するまで続く。1枚ごとに傾く勢いが faster ずつ増え、maxFast 倍で止まる
   overtime: { faster: 0.10, maxFast: 1.7, dark: 0.2 }, // dark=1枚ごとに夜が深まる割合
   resultLock: 1000,       // 結果が出てから、ボタンが効くようになるまで（ミリ秒）。連打の押し間違いを防ぐ
   nextWait: 0.85,         // 次の人へ進むまで

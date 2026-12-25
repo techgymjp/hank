@@ -2,7 +2,7 @@
 import assert from 'node:assert';
 import { CONFIG as C } from '../js/config.js';
 import { limitOf, holdFor, stepRecover, startTopple, stepTopple } from '../js/physics.js';
-import { judge, dealPrefs, tired } from '../js/score.js';
+import { judge, dealPrefs, tired, rankOf } from '../js/score.js';
 import { TEXT, LANGS, KEYS } from '../js/i18n.js';
 const d = r => +(r * 57.2958).toFixed(1);
 for (const [k, t] of Object.entries(C.types)) {
@@ -27,7 +27,16 @@ for (let from = 1; from < C.staff.length; from++) {
 }
 // 得点
 const J = (r, p = 'normal', s = 0) => judge(r, .6, p, s);
-assert.equal(judge(.2, .6, 'normal', 0, true).points, 0);
+assert.equal(judge(.2, .6, 'normal', 0).points, 0);
+for (let i = C.staff.length - 1; i > 0; i--) { // 目標の線から倒れるまでの、押す長さの幅
+  const t = C.types[C.staff[i].type], L = limitOf(t), w = { need: 0, strict: 0 };
+  for (let n = 0; n < 600; n++) { const h = holdFor(n, t, L); while (!h.fell && !h.done) stepRecover(h, t, L); if (h.fell) continue; if (h.max / L >= C.staff[i].need) w.need++; if (h.max / L >= C.score.strictNeed) w.strict++; }
+  console.log(C.staff[i].seal, '成功の幅ms', Math.round(w.need * C.step * 1000), '深いのが好き', Math.round(w.strict * C.step * 1000));
+}
+// ほぼ完璧なら、好みの並びにかかわらず最高の称号に届く。浅く通すだけでは届かない
+const run = r => { let lo = 1e9, hi = 0; for (let k = 0; k < 400; k++) { const p = dealPrefs(); let s = C.clearBonus, st = 0; for (let i = C.staff.length - 1; i > 0; i--) { const j = judge(r, C.staff[i].need, p[i - 1], st); st = j.streak; s += j.points; } lo = Math.min(lo, s); hi = Math.max(hi, s); } return [lo, hi]; };
+console.log('得点の幅 深さ75%', run(.75), '82%', run(.82), '92%', run(.92));
+assert.equal(rankOf(run(.92)[0], false).i, 5); assert(rankOf(run(.75)[1], false).i <= 2);
 for (const s of [1, 4, 8, 50]) for (const [k, t] of Object.entries(C.types)) if (!t.square) {
   const b = tired(t, s), L = limitOf(t); let g = 0;
   for (let n = 0; n < 500; n++) { const h = holdFor(n, b, L); while (!h.fell && !h.done) stepRecover(h, b, L); if (!h.fell && h.max / L >= C.score.great) g++; }
@@ -40,6 +49,7 @@ for (let i = 0; i < 500; i++) { const p = dealPrefs(); assert.equal(p.filter(x =
 assert.equal(LANGS.length, 20);
 for (const l of LANGS) {
   for (const k of KEYS) assert(TEXT[l][k], l + k);
+  assert.equal(TEXT[l].titles.length, C.ranks.normal.length, l);
   assert.equal(TEXT[l].roles.length, C.staff.length, l);
   assert(/\{d\}/.test(TEXT[l].left) && /\{n\}/.test(TEXT[l].shareFell) && /\{d\}/.test(TEXT[l].shareClear), l);
 }

@@ -47,6 +47,12 @@ html:is([lang=ja],[lang=ko],[lang=zh-Hant]) h1{word-break:keep-all}
 #angle{direction:ltr;font-weight:900;font-size:clamp(56px,17vw,96px);line-height:1.05;margin-top:6px;font-variant-numeric:tabular-nums;text-shadow:0 5px 0 var(--deep);opacity:0;transform:scale(.8)}
 #angle.show{opacity:1;transform:none;transition:transform .14s ease-out}
 #left{opacity:0;font-weight:700;font-size:19px}#left.show{opacity:1}
+#rays{position:fixed;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 3deg at var(--x,50%) var(--y,60%),#ffe27a00 0 5deg,#ffe27acc 6deg 7.5deg,#fff0 8.5deg 13deg,#fffc 13.6deg 14.6deg,#fff0 15.2deg 19deg);-webkit-mask-image:radial-gradient(circle at var(--x,50%) var(--y,60%),transparent 22vmin,#000 62vmin);mask-image:radial-gradient(circle at var(--x,50%) var(--y,60%),transparent 22vmin,#000 62vmin)}
+#rays.go{animation:rays .7s ease-out}
+@keyframes rays{0%{opacity:0;transform:scale(1.3)}12%{opacity:var(--a,.7)}55%{opacity:calc(var(--a,.7)*.7);transform:scale(1.02)}100%{opacity:0;transform:none}}
+#verdict.great.show{animation:slam .42s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam{from{transform:scale(2.4) rotate(-5deg);opacity:0}45%{opacity:1}to{transform:scale(var(--s,1))}}
+@media (prefers-reduced-motion:reduce){#rays{display:none}#verdict.great.show{animation:none}}
 #slot{position:relative}
 #hint{position:absolute;inset:14px 0 auto;font-size:20px;line-height:1.4;font-weight:800;text-wrap:balance}#hint[hidden]{display:none}
 #hint{display:flex;align-items:center;justify-content:center;gap:14px}#hint svg{width:64px;height:60px;flex:none;overflow:visible}
@@ -96,9 +102,7 @@ html:is([lang=ja],[lang=ko],[lang=zh-Hant]) h1{word-break:keep-all}
 }
 @media (orientation:landscape) and (max-height:520px){
   .main{min-height:46px}.foot{gap:8px}.foot button,.foot select{min-height:44px;padding:6px 12px}
-  #result.screen{justify-content:center!important;padding:10px max(12px,env(safe-area-inset-left))}
-  .card{width:min(100%,640px);grid-template-columns:auto minmax(0,1fr);align-content:center}
-  #paper{grid-row:1/3;width:min(calc(100dvh - 26px),58vw);min-width:0}.row{align-self:start}.card>.main{align-self:end;margin-right:0}
+
 }
 @media (orientation:landscape) and (max-width:700px){.row{grid-template-columns:1fr}}
 @media (orientation:portrait) and (max-height:700px){h1{font-size:clamp(28px,8.6vw,44px);margin-top:44px}html[lang=ja] h1{font-size:13vw}}
@@ -110,3 +114,11 @@ html:is([lang=ja],[lang=ko],[lang=zh-Hant]) h1{word-break:keep-all}
 .row.three{grid-template-columns:repeat(3,1fr)}.row.three button{padding:6px 3px;font-size:14px;line-height:1.25}
 @media (orientation:landscape){#hint{flex-direction:column;gap:8px}}
 @media (orientation:landscape) and (max-width:900px){.row,.row.three{grid-template-columns:1fr}}
+/* 横長の画面の結果：決裁書を大きく左に、ボタンを右に置く */
+@media (orientation:landscape) and (max-height:820px){
+  #result.screen{justify-content:center!important;padding:10px max(12px,env(safe-area-inset-left))}
+  .card{width:min(100%,940px);grid-template-columns:auto minmax(0,1fr);align-content:center}
+  #paper{grid-row:1/3;width:min(calc(100dvh - 26px),60vw);min-width:0}.row{align-self:start}.card>.main{align-self:end;margin-right:0}
+  .card{gap:12px 18px}.row,.row.three{grid-template-columns:1fr}
+}
+@media (orientation:landscape) and (max-height:820px){.card{direction:ltr}.card>.main{box-shadow:0 0 0 3px #fffaf0,0 7px 0 #a82716}}
