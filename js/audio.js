@@ -112,8 +112,10 @@ export function loadSound(name) {
   buf[name] = ctx.createBuffer(1, d.length, R);
   buf[name].getChannelData(0).set(d);
 }
+let held = false;                    // ポーズ中と広告の間は鳴らさない
+export function hold(on) { held = on; if (ctx) on ? ctx.suspend() : ctx.resume().catch(() => {}); }
 /** 指やキーの操作の中で呼ぶ（スマホの再生制限を解くため） */
-export function unlock() { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); }
+export function unlock() { if (ctx && !held && ctx.state !== 'running') ctx.resume().catch(() => {}); }
 export function setMuted(m) { muted = m; if (out) out.gain.value = m ? 0 : 0.8; }
 export function play(name, rate = 1, vol = 1) {
   if (!ctx || muted || ctx.state !== 'running' || !buf[name]) return;
@@ -132,4 +134,4 @@ export function music(name) {
 }
 /** 限界に近づくほど曲を引っこめ、きしみを目立たせる（1=ふつう 0=無音） */
 export function hush(v) { if (song) songGain.gain.setTargetAtTime(.5 * v, ctx.currentTime, .06); }
-document.addEventListener('visibilitychange', () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (ctx) document.hidden || held ? ctx.suspend() : ctx.resume().catch(() => {}); });

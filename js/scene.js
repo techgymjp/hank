@@ -1,7 +1,7 @@
 // 見た目だけを担当する。影は計算せず板1枚で描き、材質も軽いものだけを使う（スマホ向け）。
-import * as T from '../vendor/three.slim.js?v=6af6677fe4';
-import { CONFIG as C } from './config.js?v=6af6677fe4';
-import { drawSeal } from './doc.js?v=6af6677fe4';
+import * as T from '../vendor/three.slim.js?v=3a3673593d';
+import { CONFIG as C } from './config.js?v=3a3673593d';
+import { drawSeal } from './doc.js?v=3a3673593d';
 
 const MARK_Z = 2.5;
 const RED = 0xd63a26, PAPER = 0xfffaf0, FACE = { left: 0, right: 1, worry: 2, panic: 3, happy: 4, blink: 5, strict: 6, easy: 7, brow: 8 };

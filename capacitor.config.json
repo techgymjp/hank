@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.hank",
+  "appName": "おじぎハンコ",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#d63a26"
+  }
+}

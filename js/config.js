@@ -61,6 +61,9 @@ export const CONFIG = {
   // 残業：失敗するまで続く。1枚ごとに傾く勢いが faster ずつ増え、maxFast 倍で止まる
   overtime: { faster: 0.10, maxFast: 1.7, dark: 0.2 }, // dark=1枚ごとに夜が深まる割合
   resultLock: 1000,       // 結果が出てから、ボタンが効くようになるまで（ミリ秒）。連打の押し間違いを防ぐ
+  // アプリだけ：失敗したとき、広告を見ると同じ人からやり直せる。max=1ゲームの上限 look=失敗を見届ける時間 seconds=自動で消えるまで
+  redo: { max: 3, look: 2, seconds: 7 },
+  siteUrl: 'techgymjp.github.io/hank', // アプリの決裁書に書くURL
   nextWait: 0.85,         // 次の人へ進むまで
   camera: { width: 5.2, height: 2.5, yaw: 0.42, fov: 36, follow: 6 },
   // 重い端末では、描画の細かさを自動で min まで下げる

@@ -1,10 +1,12 @@
-import { CONFIG as C } from './config.js?v=6af6677fe4';
-import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=6af6677fe4';
-import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=6af6677fe4';
-import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=6af6677fe4';
-import { drawDocument } from './doc.js?v=6af6677fe4';
-import * as S from './scene.js?v=6af6677fe4';
-import * as A from './audio.js?v=6af6677fe4';
+import { CONFIG as C } from './config.js?v=3a3673593d';
+import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=3a3673593d';
+import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=3a3673593d';
+import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=3a3673593d';
+import { drawDocument } from './doc.js?v=3a3673593d';
+import * as S from './scene.js?v=3a3673593d';
+import * as Ads from './ads.js?v=3a3673593d';
+import { APP_VERSION } from './build-info.js?v=3a3673593d';
+import * as A from './audio.js?v=3a3673593d';
 
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem('hanko.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('hanko.' + k, v); } catch {} } };
@@ -23,6 +25,7 @@ function applyLang(l) {
   document.title = tx.title;
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = tx[e.dataset.t]; });
   $('mute').setAttribute('aria-label', tx.sound);
+  $('privacy').href = l === 'ja' ? 'https://techgym.jp/privacy-policy/' : 'https://techgym.jp/privacy-policy-en/';
 }
 $('lang').append(...LANGS.map(l => new Option(TEXT[l].name, l)));
 $('lang').value = lang;
@@ -43,13 +46,15 @@ let lockAt = 0, tapAt = 0;
 let rank = null;
 let shot = null, shotUrl = '';     // 書類の画像
 let hinted = false, fellAt = 0;
+let redos = 0, before = null;      // 広告でやり直した回数、直前のおじぎの前の成績
 
 const bossFace = i => prefs[i] === 'normal' ? 'right' : prefs[i];
 const wide = () => innerWidth > innerHeight;   // 横長の画面では、文字を左、絵を右に分ける
 const textSide = () => wide() ? .36 : 0;
-const under = y => wide() ? -.9 : innerHeight < 600 ? y + 1 : y;   // 書類の上に人物が見える高さ
+const room = () => innerHeight - (Ads.native ? 60 : 0);   // アプリではバナーの分だけ低い
+const under = y => wide() ? -.9 : room() < 600 ? y + 1 : y;   // 書類の上に人物が見える高さ
 const PREF = { normal: 'prefNormal', strict: 'prefStrict', easy: 'prefEasy' };
-const screen = s => { document.body.dataset.screen = s; };
+const screen = s => { document.body.dataset.screen = s; Ads.setBanner(['title', 'how', 'pause', 'result'].includes(s)); };
 function focus(i, snap) { const p = people[i], n = people[i - 1]; S.look(S.fit({ x: n ? (p.x * .58 + n.x * .42) : p.x, side: textSide() }, p.x, headRoom()), snap); }
 // 頭より上に空けておく高さ。縦長では上に文字、横長では文字が左なので少しでよい
 const headRoom = () => wide() ? 24 : innerHeight < 600 ? 222 : innerHeight < 700 ? 268 : 316;
@@ -59,7 +64,7 @@ function goTitle(snap) {
   state = 'title'; screen('title'); S.calm(); S.clearStamps();
   people.forEach(p => { p.th = p.hop = 0; S.setFace(p, 'left'); });
   rising = false;
-  S.look({ x: people[LAST - 1].x, w: !wide() && innerHeight < 600 ? 8 : 6.6, yaw: .7, y: 2.2, ty: wide() ? 2.4 : innerHeight < 600 ? 1.3 : innerHeight < 700 ? 1.2 : 1.9, side: wide() ? .5 : 0 }, snap);
+  S.look({ x: people[LAST - 1].x, w: !wide() && room() < 600 ? 8 : 6.6, yaw: .7, y: 2.2, ty: (wide() ? 2.4 : room() < 600 ? 1.3 : room() < 700 ? 1.2 : 1.9) - (Ads.native ? .45 : 0), side: wide() ? .5 : 0 }, snap);
 }
 const bestKey = () => over ? 'best.over' : 'best.normal';
 function begin(mode) { over = mode; restart(); }
@@ -73,7 +78,7 @@ function showInfo() {
   $('info').className = beaten ? 'rec' : '';
 }
 function restart() {
-  streak = total = 0; lost = false; sheet = 1; shot = null; beaten = false; top = +store.get(bestKey()) || 0; $('score').textContent = 0;
+  streak = total = redos = 0; lost = false; sheet = 1; shot = null; beaten = false; top = +store.get(bestKey()) || 0; $('score').textContent = 0;
   newSheet(); A.music(over ? 'night' : 'day');
   best = 0; won = false; fallen = 0; rising = false; hinted = false;
   people.forEach(p => { p.th = p.hop = 0; });
@@ -121,12 +126,13 @@ addEventListener('keydown', e => {
   if (document.body.dataset.screen === 'play') { e.preventDefault(); if (!e.repeat && !spaceDown) { spaceDown = true; press(e.timeStamp); } }
 });
 addEventListener('keyup', e => { if (e.code === 'Space' && spaceDown) { spaceDown = false; e.preventDefault(); release(e.timeStamp); } });
-addEventListener('blur', () => { finger = null; spaceDown = false; release(performance.now()); });
+addEventListener('blur', () => { if (Ads.native && state === 'hold') { pause(); return; } finger = null; spaceDown = false; release(performance.now()); });
 addEventListener('contextmenu', e => { if (e.target.id !== 'doc') e.preventDefault(); }); // 書類の画像は長押しで保存できる
 document.addEventListener('touchmove', e => { if (document.body.dataset.screen !== 'how') e.preventDefault(); }, { passive: false });
 
 // ---- 結果 ----
 function bowed() {
+  before = { best, streak };
   best = Math.max(best, lean.max);
   const j = judge(lean.max / limit, C.staff[cur].need, prefs[cur - 1], streak);
   const back = j.verdict === 'shallow';       // 浅すぎたら、その場で不決裁
@@ -135,7 +141,7 @@ function bowed() {
   $('verdict').textContent = tx[j.verdict];
   $('points').textContent = back ? '✕' : `+${j.points}` + (j.mult > 1 ? `  ×${j.mult}` : '');
   $('verdict').className = 'show ' + j.verdict;
-  state = 'between'; wait = C.nextWait;
+  state = 'between'; wait = back && canRedo() ? C.redo.look : C.nextWait;
   people[cur].th = 0; S.calm(); A.hush(1); S.setFace(people[cur], back ? 'worry' : 'happy');
   S.goalAt(null);
   S.setFace(people[cur - 1], j.verdict === 'shallow' ? 'brow' : j.verdict === 'great' ? 'happy' : bossFace(cur - 1));
@@ -162,6 +168,7 @@ function cheer(n, who = people[cur]) {
   if (navigator.vibrate) navigator.vibrate(n > 2 ? [30, 40, 60] : 35);
 }
 function fall() {
+  before = { best, streak };
   state = 'topple'; fellAt = performance.now(); fallen = cur; S.goalAt(null); front = cur; landed = false; acc = 0;
   people[cur].th = lean.th; startTopple(people, cur, lean.om);
   S.calm(); S.setFace(people[cur], 'panic'); A.music(null);
@@ -192,7 +199,7 @@ function showResult() {
 
   rising = !won && !lost; riseT = 0;
   if (!won && !lost) for (let i = 0; i <= fallen; i++) marks[i] = { th: people[i].th, fell: true };
-  const c = drawDocument({ rank, lost, tx, rtl: isRtl(lang), marks, won, sheet: over ? sheet : 0, record, top, score: total, best: deg(best), fallen, url: (location.host + location.pathname).replace(/\/(en\/)?(index\.html)?$/, '') });
+  const c = drawDocument({ redos, rank, lost, tx, rtl: isRtl(lang), marks, won, sheet: over ? sheet : 0, record, top, score: total, best: deg(best), fallen, url: Ads.native ? C.siteUrl : (location.host + location.pathname).replace(/\/(en\/)?(index\.html)?$/, '') });
   const img = $('doc');
   img.alt = `${rank ? tx.titles[rank.i] + ' ' : ''}${won ? tx.clear : lost ? tx.lost : tx.fell} ${won || lost ? `${tx.deep} ${deg(best)}°` : `${tx.count} ${fallen}`} ${tx.score} ${total}`;
   img.style.visibility = 'hidden';
@@ -221,9 +228,20 @@ function lock() {
 addEventListener('pointerdown', () => { tapAt = performance.now(); }, true);
 let toastT;
 function toast(s) { $('toast').textContent = s; $('toast').className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').className = ''; }, 1800); }
+// アプリでは Android の共有メニューを出す。決裁書の画像も付ける
+async function shareApp(text, url) {
+  const { Share, Filesystem } = Ads.plugins, msg = `${text}\n${url}`;
+  let files;
+  try {
+    const data = await new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = ng; r.readAsDataURL(shot); });
+    files = [(await Filesystem.writeFile({ path: shot.name, data, directory: 'CACHE' })).uri];
+  } catch { /* 画像を用意できなければ、文章だけ送る */ }
+  try { await Share.share({ title: tx.title, dialogTitle: tx.share, text: msg, ...(files && { files }) }); } catch { /* 送らずに閉じた */ }
+}
 async function share() {
   const url = lang === 'ja' ? C.shareUrl : C.shareUrlOther;
-  const text = `${rank ? `【${tx.titles[rank.i]}】` : ''}${lost ? tx.lost : fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${over ? `${tx.over} ${fmt(tx.sheet, { n: sheet })} / ` : ''}${tx.score} ${total}\n${tx.beat}\n${tx.title}`;
+  const text = `${rank ? `【${tx.titles[rank.i]}】` : ''}${lost ? tx.lost : fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${over ? `${tx.over} ${fmt(tx.sheet, { n: sheet })} / ` : ''}${tx.score} ${total}${redos ? ` / ${fmt(tx.redoN, { n: redos })}` : ''}\n${tx.beat}\n${tx.title}`;
+  if (Ads.native) { await shareApp(text, url); return; }
   if (navigator.share) {
     // 画像付きで送ると url を捨てるアプリがあるため、本文にも入れる
     const withImage = shot && navigator.canShare?.({ files: [shot] });
@@ -237,15 +255,23 @@ async function share() {
   toast(tx.copied);
 }
 // 画像ごと共有できない環境（多くのパソコン）では、保存ボタンを出す
-const canSendImage = (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.png', { type: 'image/png' })] }); } catch { return false; } })();
+const canSendImage = Ads.native || (() => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.png', { type: 'image/png' })] }); } catch { return false; } })();
 $('save').hidden = canSendImage;
 document.querySelector('.row').classList.toggle('three', !canSendImage);
 $('save').onclick = () => { if (!shotUrl || !shot) return; const a = document.createElement('a'); a.href = shotUrl; a.download = shot.name; document.body.append(a); a.click(); a.remove(); };
-$('start').onclick = () => begin(false); $('over').onclick = () => begin(true); $('retry').onclick = restart; $('share').onclick = share;
-$('home').onclick = () => goTitle(true);
+// 画面を移るときの全画面広告（アプリだけ）。読み込めていなければ、すぐ先へ進む
+let moving = false;
+async function go(f) {
+  if (!Ads.native) { f(); return; }
+  if (moving) return;
+  moving = true; try { await Ads.showInterstitial(); } finally { moving = false; }
+  f();
+}
+$('start').onclick = () => go(() => begin(false)); $('over').onclick = () => go(() => begin(true)); $('retry').onclick = () => go(restart); $('share').onclick = share;
+$('home').onclick = () => go(() => goTitle(true));
 addEventListener('resize', () => { if (state === 'title') goTitle(true); else if (['ready', 'hold', 'recover', 'between'].includes(state)) focus(cur, true); });
 $('howBtn').onclick = () => { state = 'how'; screen('how'); $('how').scrollTop = 0; };
-$('backBtn').onclick = () => goTitle(true);
+$('backBtn').onclick = () => go(() => goTitle(true));
 let muted = store.get('muted') === '1';
 const showMute = () => { $('mute').setAttribute('aria-pressed', muted); A.setMuted(muted); };
 $('mute').onclick = () => { muted = !muted; store.set('muted', muted ? 1 : 0); showMute(); };
@@ -254,7 +280,7 @@ $('mute').onclick = () => { muted = !muted; store.set('muted', muted ? 1 : 0); s
 let last = performance.now(), idleSkip = false;
 function frame(now) {
   requestAnimationFrame(frame);
-  if (state === 'how') { last = now; return; }                       // 見えていない間は描かない
+  if (state === 'how' || state === 'pause') { last = now; return; }                       // 見えていない間は描かない
   if ((state === 'title') && (idleSkip = !idleSkip)) return;         // 待ち画面は半分の回数で十分
   const ms = now - last, dt = Math.min(ms / 1000, .1), time = now / 1000; last = now;
   if (state !== 'title') S.watchSpeed(ms);
@@ -283,7 +309,7 @@ function frame(now) {
     }
   } else if (state === 'between') {
     if ((wait -= dt) <= 0) {
-      if (lost) { fallen = 0; S.look({ x: people[Math.max(1, cur)].x, w: 7, ty: under(-2.3) }); showResult(); }
+      if (lost) failed(() => { fallen = 0; S.look({ x: people[Math.max(1, cur)].x, w: 7, ty: under(-2.3) }); showResult(); });
       else if (cur > 1) { S.setFace(people[cur], 'left'); setTurn(cur - 1); }
       else { // 10人目の会長は、誰にも頭を下げず、まっすぐ押すだけ
         state = 'final'; cur = 0; riseT = 0; S.calm(); S.setFace(people[1], 'left');
@@ -307,7 +333,10 @@ function frame(now) {
     while (acc >= C.step) { acc -= C.step; stepTopple(people, fallen, onHit, onLand); }
     if (front > 0) S.look({ x: people[front].x - 1, w: 7, side: textSide() });
     else S.look({ x: people[0].x - .5, w: 6.2, yaw: .2, y: 1.5, ty: 1.9, side: textSide() });
-    if (landed && (wait -= dt) <= 0) { S.look({ x: people[0].x - .7, w: 7, yaw: .3, ty: under(-2.6) }); showResult(); }
+    if (landed && (wait -= dt) <= 0) failed(() => { S.look({ x: people[0].x - .7, w: 7, yaw: .3, ty: under(-2.6) }); showResult(); });
+  } else if (state === 'offer') {
+    if ((offerT -= dt) <= 0) decline();
+    $('time').firstElementChild.style.transform = `scaleX(${Math.max(0, offerT / C.redo.seconds)})`;
   } else if (state === 'result') {
     riseT += dt;
     if (rising) people.forEach((p, i) => {                            // すぐ起き上がって笑う
@@ -334,6 +363,56 @@ function frame(now) {
   if (tag.hidden === on) tag.hidden = !on;
 }
 
+// ---- 失敗のやり直し（アプリだけ）。広告を最後まで見ると、同じ人・同じ上司からもう一度おじぎできる ----
+let offerT = 0, giveUp = null;
+const canRedo = () => redos < C.redo.max && Ads.rewardReady();
+function failed(finish) {
+  if (!canRedo()) { finish(); return; }
+  state = 'offer'; offerT = C.redo.seconds; giveUp = finish; screen('offer');
+  const b = [$('redo'), $('giveUp')]; b.forEach(e => { e.disabled = true; }); // 連打で押してしまわないようにする
+  setTimeout(() => b.forEach(e => { e.disabled = false; }), 600);
+}
+function decline() { if (state !== 'offer') return; const f = giveUp; giveUp = null; f(); }
+async function redo() {
+  if (state !== 'offer') return;
+  state = 'ad';
+  if (!await Ads.showRewarded()) { state = 'offer'; decline(); return; }
+  redos++; ({ best, streak } = before); lost = false; fallen = 0; landed = false;
+  people.forEach(p => { p.th = p.hop = 0; });
+  A.music(over ? 'night' : 'day'); screen('play'); setTurn(cur, true);
+}
+$('redo').onclick = redo; $('giveUp').onclick = decline;
+
+// ---- ポーズ（アプリだけ）。戻るボタンか、別のアプリへ切り替えたとき ----
+let paused = '', pausedAt = 0;
+function pause() {
+  if (!['ready', 'hold', 'recover', 'between', 'final', 'topple'].includes(state) || Ads.isShowing()) return;
+  finger = null; spaceDown = false;
+  if (state === 'hold') { people[cur].th = 0; setTurn(cur, true); }    // 押している途中なら、その人の最初からにする
+  paused = state; pausedAt = performance.now(); state = 'pause'; A.hold(true); screen('pause');
+}
+function resume() {
+  const gap = performance.now() - pausedAt; releaseAt += gap; fellAt += gap;
+  state = paused; screen('play'); A.hold(false);
+}
+$('resume').onclick = () => go(() => { if (state === 'pause') resume(); });
+$('quit').onclick = () => go(() => { A.hold(false); goTitle(true); });
+if (Ads.native) {
+  $('appInfo').hidden = false; $('ver').textContent = APP_VERSION;
+  $('adSet').onclick = Ads.showPrivacyOptions;
+  Ads.started.then(() => { $('adSet').hidden = !Ads.needsPrivacyOptions(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  Ads.plugins.App.addListener('backButton', () => {
+    if (Ads.isShowing() || moving) return;
+    if (state === 'how') $('backBtn').click();
+    else if (state === 'pause') $('resume').click();
+    else if (state === 'offer') decline();
+    else if (state === 'title' || state === 'result' || state === 'load') Ads.plugins.App.exitApp();
+    else pause();
+  });
+}
+
+// @web-only
 // ---- 版の確認。端末に古いページが残っていたら、一度だけ新しいものを読み直す ----
 async function refresh() {
   try {
@@ -346,6 +425,7 @@ async function refresh() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state === 'title') refresh(); }); // 開いたままのページに戻ったとき
 refresh();
+// @web-only-end
 
 // ---- 読み込み。音と絵がすべてそろうまで「はじめる」を出さない ----
 const tick = () => new Promise(r => setTimeout(r));

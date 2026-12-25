@@ -1,1 +1,23 @@
-{"type":"module","private":true}
+{
+  "name": "ojigi-hanko",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "おじぎハンコ（Web / Android）",
+  "scripts": {
+    "build:app": "node scripts/build-web.js",
+    "android:sync": "npm run build:app && npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.2.1",
+    "@capacitor/android": "8.5.2",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/filesystem": "8.1.7",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.2"
+  }
+}

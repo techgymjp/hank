@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- ホーム画面の名前。対応する言語がない端末では、この英語の名前になる。ほかの言語は values-xx/ -->
+<resources>
+    <string name="app_name">Don’t Topple</string>
+    <string name="title_activity_main">Don’t Topple</string>
+    <string name="package_name">jp.techgym.hank</string>
+    <string name="custom_url_scheme">jp.techgym.hank</string>
+    <!-- AdMob のアプリ ID。いまは Google のテスト用。Google Play に出す前に本番の ID へ変える -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

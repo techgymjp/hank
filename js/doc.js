@@ -1,5 +1,5 @@
 // 印影と、結果に出す決裁書の画像を描く。
-import { CONFIG as C } from './config.js?v=6af6677fe4';
+import { CONFIG as C } from './config.js?v=3a3673593d';
 const RED = '#d63a26', INK = '#2b1a14';
 
 /** 役職名だけの架空の印。中心(0,0)、半径r */
@@ -36,7 +36,7 @@ export function drawDocument(o) {
   // 称号がもらえた回は称号を大きく、そうでなければ何が起きたかを大きく書く
   const what = o.won ? tx.clear : o.lost ? tx.lost : tx.fell;
   text(o.rank ? tx.titles[o.rank.i] : what, 'from', 266, 560, 58, RED, 900);
-  text(`${o.rank ? what + '　' : ''}${o.won || o.lost ? `${tx.deep} \u2068${o.best}°\u2069` : `${tx.count} \u2068${o.fallen}\u2069`}`, 'from', 312, 560, 32, INK, 700);
+  text(`${o.rank ? what + '　' : ''}${o.won || o.lost ? `${tx.deep} \u2068${o.best}°\u2069` : `${tx.count} \u2068${o.fallen}\u2069`}${o.redos ? '　' + tx.redoN.replace('{n}', o.redos) : ''}`, 'from', 312, 560, 32, INK, 700);
   if (o.rank) {
     const stars = '★'.repeat(o.rank.i + 1) + '☆'.repeat(5 - o.rank.i);
     text(`${stars}${o.rank.rest ? '　' + tx.next.replace('{n}', o.rank.rest) : ''}`, 'from', 396, 948, 38, INK, 900);

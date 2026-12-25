@@ -7,6 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Bow as low as you dare. Lean too far and topple the whole company! A one-finger 3D game starring Japanese name stamps.">
 <meta name="theme-color" content="#d63a26">
+<!-- @web-only -->
 <meta property="og:title" content="Don’t Topple the Boss!">
 <meta property="og:description" content="Bow as low as you dare. Lean too far and topple the whole company! A one-finger 3D game starring Japanese name stamps.">
 <meta property="og:type" content="website">
@@ -17,12 +18,13 @@
 <link rel="alternate" hreflang="ja" href="https://techgymjp.github.io/hank/">
 <link rel="alternate" hreflang="en" href="https://techgymjp.github.io/hank/en/">
 <link rel="alternate" hreflang="x-default" href="https://techgymjp.github.io/hank/en/">
+<!-- @web-only-end -->
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=6af6677fe4">
-<link rel="modulepreload" href="vendor/three.slim.js?v=6af6677fe4">
-<script type="module" src="js/main.js?v=6af6677fe4"></script>
+<link rel="stylesheet" href="style.css?v=3a3673593d">
+<link rel="modulepreload" href="vendor/three.slim.js?v=3a3673593d">
+<script type="module" src="js/main.js?v=3a3673593d"></script>
 </head>
-<body data-screen="load" data-version="6af6677fe4">
+<body data-screen="load" data-version="3a3673593d">
 <canvas id="c"></canvas>
 
 <div id="rays" aria-hidden="true"></div>
@@ -67,6 +69,7 @@
     <p data-t="shape"></p>
     <p data-t="fall"></p>
     <p class="note" data-t="note"></p>
+    <div id="appInfo" hidden><a id="privacy" target="_blank" rel="noopener" data-t="privacy"></a><button id="adSet" data-t="adSet" hidden></button><span id="ver" dir="ltr"></span></div>
     <button id="backBtn" class="main" data-t="back">Back</button>
   </div>
 </section>
@@ -78,6 +81,10 @@
     <div class="row"><button id="share" data-t="share"></button><button id="save" data-t="save" hidden></button><button id="home" data-t="home"></button></div>
   </div>
 </section>
+
+<!-- アプリ（Android）だけで出る画面。ポーズと、失敗したときのやり直し -->
+<section id="pause" class="screen veil"><div class="box"><h2 data-t="paused"></h2><button id="resume" class="main" data-t="resume"></button><button id="quit" data-t="home"></button></div></section>
+<section id="offer" class="screen veil"><div class="box"><button id="redo" class="main" data-t="redo"></button><div id="time"><i></i></div><button id="giveUp" data-t="giveUp"></button></div></section>
 
 <button id="mute" aria-pressed="false"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
 <p id="toast" role="status"></p>

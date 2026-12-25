@@ -298,13 +298,38 @@ ur: ['منظوری نہیں ملی…', 'زیرِ تربیت,پیشہ ور,جھ�
 sw: ['Haijaidhinishwa…', 'Mwanafunzi,Mtaalamu,Hodari wa kuinama,Mbobezi wa kuinama,Bingwa wa kuinama,Mfalme wa kuinama', 'Alama {n} kufikia cheo kinachofuata', 'Inama kupita mstari mweupe. Usipoufikia hata mara moja, unakataliwa papo hapo. Mabosi wenye usingizi tu ndio hukubali kuinama kidogo. Ukifika mwisho utapata idhini na cheo kulingana na alama.', 'Katika Saa za ziada, karatasi zinaendelea hadi ukosee. Kila karatasi unainama kwa kasi zaidi.', 'Unaweza kushinda alama zangu?'],
 ta: ['ஒப்புதல் இல்லை…', 'பயிற்சியாளர்,தொழில்முறையாளர்,வணக்கத்தில் கைதேர்ந்தவர்,வணக்க நிபுணர்,வணக்க வல்லுநர்,வணக்கச் சக்கரவர்த்தி', 'அடுத்த பட்டத்திற்கு இன்னும் {n} புள்ளிகள்', 'வெள்ளைக் கோட்டைத் தாண்டி வணங்குங்கள். ஒரு முறை எட்டாவிட்டாலும் உடனே நிராகரிக்கப்பட்டு ஆட்டம் முடியும். தூக்கக் கலக்கத்தில் இருப்பவர் மட்டுமே லேசான வணக்கத்தை ஏற்பார். கடைசி வரை சென்றால் ஒப்புதலும் மதிப்பெண்ணுக்கேற்ற பட்டமும் கிடைக்கும்.', 'கூடுதல் நேரத்தில், தவறும் வரை தாள்கள் வந்துகொண்டே இருக்கும். ஒவ்வொரு தாளுக்கும் வேகமாகச் சாய்வீர்கள்.', 'என் மதிப்பெண்ணை முந்த முடியுமா?'],
 };
+// アプリ（Android）だけで使う文言
+const KEYS6 = ['redo', 'giveUp', 'redoN', 'paused', 'resume', 'privacy', 'adSet'];
+const T6 = {
+ja: ['広告を見てやり直す', 'あきらめる', 'やり直し{n}回', 'ポーズ', '再開', 'プライバシーポリシー', '広告の設定'],
+en: ['Watch an ad to retry this bow', 'Give up', 'Retries: {n}', 'Paused', 'Resume', 'Privacy policy', 'Ad settings'],
+es: ['Ver un anuncio y repetir esta reverencia', 'Rendirse', 'Repeticiones: {n}', 'En pausa', 'Continuar', 'Política de privacidad', 'Ajustes de anuncios'],
+pt: ['Ver um anúncio e refazer esta reverência', 'Desistir', 'Repetições: {n}', 'Pausado', 'Continuar', 'Política de privacidade', 'Configurações de anúncios'],
+de: ['Werbung ansehen und diese Verbeugung wiederholen', 'Aufgeben', 'Wiederholungen: {n}', 'Pause', 'Weiter', 'Datenschutzerklärung', 'Werbeeinstellungen'],
+fr: ['Regarder une pub pour refaire ce salut', 'Abandonner', 'Reprises : {n}', 'Pause', 'Reprendre', 'Politique de confidentialité', 'Paramètres des pubs'],
+it: ['Guarda un annuncio e rifai questo inchino', 'Rinuncia', 'Ripetizioni: {n}', 'In pausa', 'Riprendi', 'Informativa sulla privacy', 'Impostazioni annunci'],
+ko: ['광고 보고 이 인사 다시 하기', '포기하기', '다시 하기 {n}회', '일시정지', '계속하기', '개인정보처리방침', '광고 설정'],
+'zh-Hant': ['看廣告，重來這次鞠躬', '放棄', '重來{n}次', '暫停', '繼續', '隱私權政策', '廣告設定'],
+id: ['Tonton iklan untuk mengulang bungkukan ini', 'Menyerah', 'Ulang: {n}', 'Dijeda', 'Lanjutkan', 'Kebijakan privasi', 'Setelan iklan'],
+ru: ['Посмотреть рекламу и повторить поклон', 'Сдаться', 'Повторов: {n}', 'Пауза', 'Продолжить', 'Политика конфиденциальности', 'Настройки рекламы'],
+vi: ['Xem quảng cáo để cúi chào lại', 'Bỏ cuộc', 'Làm lại: {n}', 'Tạm dừng', 'Tiếp tục', 'Chính sách quyền riêng tư', 'Cài đặt quảng cáo'],
+tr: ['Reklam izle, bu selamı tekrarla', 'Vazgeç', 'Tekrar: {n}', 'Duraklatıldı', 'Devam et', 'Gizlilik politikası', 'Reklam ayarları'],
+th: ['ดูโฆษณาเพื่อโค้งใหม่อีกครั้ง', 'ยอมแพ้', 'ลองใหม่ {n} ครั้ง', 'หยุดชั่วคราว', 'เล่นต่อ', 'นโยบายความเป็นส่วนตัว', 'ตั้งค่าโฆษณา'],
+ar: ['شاهد إعلانًا لإعادة هذه الانحناءة', 'استسلام', 'مرات الإعادة: {n}', 'متوقفة مؤقتًا', 'متابعة', 'سياسة الخصوصية', 'إعدادات الإعلانات'],
+hi: ['विज्ञापन देखकर फिर से झुकें', 'हार मानें', 'दोबारा कोशिश: {n}', 'रुका हुआ', 'जारी रखें', 'गोपनीयता नीति', 'विज्ञापन सेटिंग'],
+bn: ['বিজ্ঞাপন দেখে আবার ঝুঁকুন', 'হাল ছাড়ুন', 'আবার চেষ্টা: {n}', 'বিরতি', 'চালিয়ে যান', 'গোপনীয়তা নীতি', 'বিজ্ঞাপন সেটিংস'],
+ur: ['اشتہار دیکھ کر دوبارہ جھکیں', 'ہار مانیں', 'دوبارہ کوشش: {n}', 'وقفہ', 'جاری رکھیں', 'رازداری کی پالیسی', 'اشتہار کی ترتیبات'],
+sw: ['Tazama tangazo ili kuinama tena', 'Kata tamaa', 'Marudio: {n}', 'Imesimamishwa', 'Endelea', 'Sera ya faragha', 'Mipangilio ya matangazo'],
+ta: ['விளம்பரம் பார்த்து மீண்டும் வணங்கு', 'கைவிடு', 'மறுமுயற்சி: {n}', 'இடைநிறுத்தம்', 'தொடர்', 'தனியுரிமைக் கொள்கை', 'விளம்பர அமைப்புகள்'],
+};
 export const LANGS = Object.keys(T);
 export const TEXT = Object.fromEntries(LANGS.map(l => [l, Object.fromEntries(KEYS.map((k, i) => [k, T[l][i]]))]));
 for (const l of LANGS) KEYS2.forEach((k, i) => { TEXT[l][k] = T2[l][i]; });
 for (const l of LANGS) KEYS3.forEach((k, i) => { TEXT[l][k] = T3[l][i]; });
 for (const l of LANGS) TEXT[l].save = SAVE[l];
 for (const l of LANGS) KEYS5.forEach((k, i) => { TEXT[l][k] = k === 'titles' ? T5[l][i].split(',') : T5[l][i]; });
-KEYS.push(...KEYS2, ...KEYS3, ...KEYS5, 'save');
+for (const l of LANGS) KEYS6.forEach((k, i) => { TEXT[l][k] = T6[l][i]; });
+KEYS.push(...KEYS6, ...KEYS2, ...KEYS3, ...KEYS5, 'save');
 for (const l of LANGS) TEXT[l].roles = TEXT[l].roles.split(',');
 export { KEYS };
 export const isRtl = l => l === 'ar' || l === 'ur';
