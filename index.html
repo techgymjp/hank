@@ -21,9 +21,13 @@
 <canvas id="c"></canvas>
 
 <div id="hud" class="screen">
+  <p id="score" aria-hidden="true">0</p>
   <p id="who"></p>
+  <p id="pref"></p>
   <div id="dots" aria-hidden="true"></div>
   <p id="angle" role="status"></p>
+  <p id="verdict"></p>
+  <p id="points"></p>
   <p id="left"></p>
   <p id="hint" data-t="hint"></p>
 </div>
@@ -45,6 +49,8 @@
     <p class="touch" data-t="touch"></p>
     <p class="pc" data-t="pc"></p>
     <p data-t="speed"></p>
+    <p data-t="howGreat"></p>
+    <p data-t="howBoss"></p>
     <p data-t="shape"></p>
     <p data-t="fall"></p>
     <p class="note" data-t="note"></p>
@@ -54,9 +60,7 @@
 
 <section id="result" class="screen" aria-live="polite">
   <div class="card">
-    <h2 id="rTitle"></h2>
-    <p id="rMain"><span id="rLabel"></span><strong id="rNum"></strong></p>
-    <p id="rSub"></p>
+    <div id="paper"><img id="doc" width="1080" height="1080" alt=""></div>
     <button id="retry" class="main" data-t="retry"></button>
     <div class="row"><button id="share" data-t="share"></button><button id="home" data-t="home"></button></div>
   </div>

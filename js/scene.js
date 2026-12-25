@@ -1,8 +1,10 @@
 // 見た目だけを担当する。影は計算せず板1枚で描き、材質も軽いものだけを使う（スマホ向け）。
 import * as T from '../vendor/three.slim.js';
 import { CONFIG as C } from './config.js';
+import { drawSeal } from './doc.js';
 
-const RED = 0xd63a26, PAPER = 0xfffaf0, FACE = { left: 0, right: 1, worry: 2, panic: 3, happy: 4, blink: 5 };
+const MARK_Z = 2.5;
+const RED = 0xd63a26, PAPER = 0xfffaf0, FACE = { left: 0, right: 1, worry: 2, panic: 3, happy: 4, blink: 5, strict: 6, easy: 7, brow: 8 };
 export const isMobile = matchMedia('(pointer:coarse)').matches;
 const seg = isMobile ? 18 : 32;
 let renderer, scene, camera, ratio, legR, sweat, faceGeo = {};
@@ -29,6 +31,8 @@ const cellUV = (g, col, row, cols, rows) => {
 // 胴の正面に沿って曲がった板
 const wrap = (r, h, ang) => new T.CylinderGeometry(r, r, h, 10, 1, true, -ang / 2, ang);
 
+const flat = (w, h, r) => new T.PlaneGeometry(w, h).translate(0, 0, r * 1.02);
+
 function drawFaces(g) {
   const W = 128, H = 96;
   for (const [name, i] of Object.entries(FACE)) {
@@ -40,11 +44,22 @@ function drawFaces(g) {
         if (name === 'happy') g.arc(x, 62, 17, Math.PI * 1.1, Math.PI * 1.9); else { g.moveTo(x - 15, 54); g.lineTo(x + 15, 54); }
         g.lineWidth = 15; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 7; g.strokeStyle = '#2b1a14'; g.stroke(); continue;
       }
-      const big = name === 'panic';
+      if (name === 'easy') { // 眠そうな半目
+        g.fillStyle = '#fff'; g.beginPath(); g.arc(x, 48, 23, 0, Math.PI); g.fill();
+        g.fillStyle = '#2b1a14'; g.beginPath(); g.arc(x + 6, 48, 11, 0, Math.PI); g.fill();
+        g.beginPath(); g.moveTo(x - 25, 46); g.lineTo(x + 25, 46);
+        g.lineWidth = 14; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 8; g.strokeStyle = '#2b1a14'; g.stroke(); g.lineWidth = 7; continue;
+      }
+      const big = name === 'panic', right = ['right', 'strict', 'brow'].includes(name);
       g.fillStyle = '#fff'; g.beginPath(); g.arc(x, 52, big ? 27 : 22, 0, 7); g.fill();
       g.lineWidth = 3; g.stroke(); g.lineWidth = 7;
       g.fillStyle = '#2b1a14'; g.beginPath();
-      g.arc(x + (name === 'right' ? 9 : big ? -8 : -9), 52 + (name === 'worry' ? 5 : 0), big ? 6 : 11, 0, 7); g.fill();
+      g.arc(x + (right ? 9 : big ? -8 : -9), 52 + (name === 'worry' ? 5 : 0), big ? 6 : 11, 0, 7); g.fill();
+      if (name === 'strict' || (name === 'brow' && x > 64)) { // つり上がった眉 / 片眉を上げる
+        const s = x < 64 ? 1 : -1, up = name === 'brow' ? 1 : 0;
+        const line = () => { g.beginPath(); g.moveTo(x - 21 * s, up ? 8 : 15); g.lineTo(x + 19 * s, up ? 16 : 29); g.stroke(); };
+        g.lineWidth = 15; g.strokeStyle = '#fff'; line(); g.lineWidth = 9; g.strokeStyle = '#2b1a14'; line(); g.lineWidth = 7;
+      }
       if (name === 'worry') { const s = x < 64 ? 1 : -1; g.beginPath(); g.moveTo(x - 15 * s, 24); g.lineTo(x + 13 * s, 14); g.stroke(); }
     }
     g.restore();
@@ -70,11 +85,14 @@ export function init(canvas) {
   const sun = new T.DirectionalLight(0xffffff, 1.9); sun.position.set(5, 8, 7); scene.add(sun);
 
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
-  const faceMat = new T.MeshBasicMaterial({ map: canvasTex(384, 192, drawFaces), transparent: true, depthWrite: false });
+  const faceMat = new T.MeshBasicMaterial({ map: canvasTex(384, 288, drawFaces), transparent: true, depthWrite: false });
   const sealMat = new T.MeshBasicMaterial({ map: canvasTex(480, 320, drawSeals), transparent: true, depthWrite: false });
   const shadowMat = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(64, 64, g => {
     const r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(70,30,10,.5)'); r.addColorStop(1, 'rgba(70,30,10,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  }) });
+  const markMat = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(640, 256, g => {
+    C.staff.forEach((_, i) => { g.save(); g.translate((i % 5 + .5) * 128, ((i / 5 | 0) + .5) * 128); drawSeal(g, i, 60); g.restore(); });
   }) });
   const footGeo = new T.SphereGeometry(0.17, 10, 6, 0, 6.2832, 0, 1.5708); footGeo.scale(1, 1.1, 1.5); tint(footGeo, 0x2b1a14);
   const shadowGeo = new T.PlaneGeometry(1, 1); shadowGeo.rotateX(-Math.PI / 2);
@@ -85,31 +103,37 @@ export function init(canvas) {
     const t = C.types[s.type], r = t.w / 2;
     if (i) x += prev + C.gap + r;
     prev = r;
-    const key = s.type + (s.color || '');
+    const key = s.type;
     if (!bodyGeo[key]) {
       const pts = [[0, .02], [r * .96, .02], [r, .28]].map(p => new T.Vector2(...p));
       const base = tint(new T.LatheGeometry(pts, seg), RED);
-      const top = [[r, .28], [r, t.h * .55], [r * .97, t.h * .62], [r, t.h * .7], [r, t.h - r * .5], [r * .86, t.h - r * .2], [r * .5, t.h - .03], [0, t.h]].map(p => new T.Vector2(...p));
-      const parts = [base, tint(new T.LatheGeometry(top, seg), s.color || t.color)];
-      for (const k of [-1, 1]) { const h = new T.SphereGeometry(.15, 8, 6); h.scale(1, 1.4, 1); h.translate(k * (r + .06), t.h * .42, r * .35); parts.push(tint(h, s.color || t.color)); }
-      if (s.color) { const ring = new T.CylinderGeometry(r * 1.02, r * 1.02, .12, seg, 1, true); ring.translate(0, t.h * .62, 0); parts.push(tint(ring, 0xe8b445)); }
-      bodyGeo[key] = T.mergeGeometries(parts.map(g => g.index ? g : g));
+      const H = r * (t.head || 1);
+      const top = t.head ? [[r, .28], [r, t.h * .52], [H, t.h * .64], [H, t.h - r * .5], [H * .86, t.h - r * .2], [H * .5, t.h - .03], [0, t.h]].map(p => new T.Vector2(...p)) : [[r, .28], [r, t.h * .55], [r * .97, t.h * .62], [r, t.h * .7], [r, t.h - r * .5], [r * .86, t.h - r * .2], [r * .5, t.h - .03], [0, t.h]].map(p => new T.Vector2(...p));
+      const box = (w, h, y, col) => tint(new T.BoxGeometry(w, h, w).translate(0, y, 0), col);
+      const parts = t.square
+        ? [box(t.w, .28, .15, RED), box(t.w, t.h - .28, .28 + (t.h - .28) / 2, t.color), box(t.w * 1.02, .12, t.h * .58, 0xe8b445)]
+        : [base, tint(new T.LatheGeometry(top, seg), t.color)];
+      for (const k of [-1, 1]) { const h = new T.SphereGeometry(.15, 8, 6); h.scale(1, 1.4, 1); h.translate(k * (r + .06), t.h * .42, r * .35); parts.push(tint(h, t.color)); }
+            bodyGeo[key] = T.mergeGeometries(parts.map(g => g.index ? g : g));
     }
     const ang = 2.0, fw = Math.min(1.15, 2 * r), fh = fw * .75;
-    if (!faceGeo[s.type]) faceGeo[s.type] = Object.values(FACE).map(f => cellUV(wrap(r * 1.02, fh, Math.min(ang, fw / r)), f % 3, f / 3 | 0, 3, 2));
+    if (!faceGeo[s.type]) faceGeo[s.type] = Object.values(FACE).map(f => cellUV(t.square ? flat(fw, fh, r) : wrap(r * (t.head || 1) * 1.02, fh, Math.min(ang, fw / r)), f % 3, f / 3 | 0, 3, 3));
     const pivot = new T.Group(), inner = new T.Group();
     pivot.position.x = x - r; inner.position.x = r;
     inner.add(new T.Mesh(bodyGeo[key], solid));
     const face = new T.Mesh(faceGeo[s.type][0], faceMat); face.position.y = t.h * .79; face.renderOrder = 2;
-    const sw = Math.min(.72, r * 1.5), seal = new T.Mesh(cellUV(wrap(r * 1.02, sw * 1.6, sw / r), i % 5, i / 5 | 0, 5, 2), sealMat);
+    const sw = Math.min(.72, r * 1.5), seal = new T.Mesh(cellUV(t.square ? flat(sw, sw * 1.6, r) : wrap(r * 1.02, sw * 1.6, sw / r), i % 5, i / 5 | 0, 5, 2), sealMat);
     seal.position.y = Math.max(t.h * .33, .9); seal.renderOrder = 2;
-    face.rotation.y = seal.rotation.y = .38; // カメラのいる側へ少し向ける
+    if (!t.square) face.rotation.y = seal.rotation.y = .38; // カメラのいる側へ少し向ける
     inner.add(face, seal); pivot.add(inner);
     const fl = new T.Mesh(footGeo, solid), fr = new T.Mesh(footGeo, solid);
     fl.position.set(x - r * .5, 0, r * .92); fr.position.set(x + r * .5, 0, r * .92);
     const shadow = new T.Mesh(shadowGeo, shadowMat); shadow.position.set(x, .012, 0); shadow.renderOrder = 1;
-    scene.add(pivot, fl, fr, shadow);
-    people.push({ i, x, w: t.w, h: t.h, r, th: 0, om: 0, hop: 0, t, type: s.type, pivot, inner, face, fl, fr, shadow, expr: '' });
+    // 書類に残る印
+    const mark = new T.Mesh(cellUV(new T.PlaneGeometry(1.75, 1.75).rotateX(-Math.PI / 2), i % 5, i / 5 | 0, 5, 2), markMat);
+    mark.position.set(x, .006, MARK_Z); mark.visible = false;
+    scene.add(pivot, fl, fr, shadow, mark);
+    people.push({ i, x, w: t.w, h: t.h, r, th: 0, om: 0, hop: 0, t, type: s.type, mark, ink: 0, pivot, inner, face, fl, fr, shadow, expr: '' });
   });
   buildDesk(x);
   legR = new T.Mesh(tint(new T.CylinderGeometry(.06, .06, 1, 6), 0x2b1a14), solid); legR.visible = false; scene.add(legR);
@@ -123,9 +147,9 @@ function buildDesk(maxX) {
   const slab = (x, z, w, d, y, col) => { const g = new T.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate(x, y, z); parts.push(tint(g, col)); };
   slab(mid, 8.5, maxX + 80, 45, -.05, 0xc98f52);
   for (let k = 0; k < 7; k++) slab(mid, -13 + k * 5, maxX + 80, .09, -.04, 0xa86f38);
-  slab(mid, -.8, maxX + 13, 9.4, -.02, PAPER);
+  slab(mid, -.3, maxX + 13, 10.4, -.02, PAPER);
   // 押印欄。枠は一人ずつ
-  people.forEach(p => { for (const s of [-1, 1]) { slab(p.x + s * 1.25, 0, .06, 2.6, 0, RED); slab(p.x, s * 1.3, 2.53, .06, 0, RED); } });
+  people.forEach(p => { for (const s of [-1, 1]) { slab(p.x + s * 1.25, 0, .06, 2.6, 0, RED); slab(p.x, s * 1.3, 2.56, .06, 0, RED); slab(p.x + s * 1.25, MARK_Z, .06, 2.4, 0, RED); } slab(p.x, MARK_Z + 1.2, 2.56, .06, 0, RED); });
   for (let k = 0; k < 3; k++) slab(mid - (k === 2 ? 6 : 0), -2.5 - k * .75, maxX + 7 - (k === 2 ? 12 : 0), .14, 0, 0xcfc4b2);
   // 机の奥に朱肉の缶と鉛筆
   const put = (g, col, x, y, z) => { g.translate(x, y, z); parts.push(tint(g, col)); };
@@ -178,12 +202,15 @@ function strain(p, q, time) {
     m.position.set(hx + .15 + t * (.5 + k * .25), hy + .15 + t * 1.1 - t * t * 1.6, p.r * .5 - k * .25);
   });
 }
+/** 傾いた角度のまま印を残す */
+export function stamp(p, th) { p.mark.visible = true; p.mark.rotation.y = th; p.ink = 1; }
+export function clearStamps() { people.forEach(p => { p.mark.visible = false; p.ink = 0; }); }
 export function calm() { legR.visible = false; sweat.forEach(m => m.visible = false); }
 
 export function render(dt, time, actor, q) {
   const k = 1 - Math.exp(-C.camera.follow * dt);
   for (const n in cam) cam[n] += (goal[n] - cam[n]) * k;
-  for (const p of people) pose(p, time);
+  for (const p of people) { pose(p, time); if (p.ink > 0) { p.ink = Math.max(0, p.ink - dt * 6); p.mark.scale.setScalar(1 + p.ink * .5); } }
   if (actor) strain(actor, q, time);
   const half = Math.tan(C.camera.fov * Math.PI / 360);
   const d = Math.max(cam.w / 2 / (half * camera.aspect), cam.w * .62 / half);

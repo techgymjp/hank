@@ -1,6 +1,8 @@
 import { CONFIG as C } from './config.js';
 import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js';
 import { TEXT, LANGS, isRtl, pickLang } from './i18n.js';
+import { judge, dealPrefs } from './score.js';
+import { drawDocument } from './doc.js';
 import * as S from './scene.js';
 import * as A from './audio.js';
 
@@ -32,30 +34,37 @@ let cur = LAST;            // いまおじぎをする人の番号
 let lean = newLean(), limit = 1, best = 0, won = false, fallen = 0;
 let pressAt = 0, releaseAt = 0, steps = 0, wait = 0, creakAt = 0;
 let landed = false, acc = 0, rising = false, riseT = 0, front = 0;
+let prefs = dealPrefs(), streak = 0, total = 0, marks = [];
+let shot = null, shotUrl = '';     // 書類の画像
 let hinted = false, fellAt = 0;
 
+const bossFace = i => prefs[i] === 'normal' ? 'right' : prefs[i];
+const under = y => innerWidth > innerHeight ? -.9 : y;   // 書類の上に人物が見える高さ
+const PREF = { normal: 'prefNormal', strict: 'prefStrict', easy: 'prefEasy' };
 const screen = s => { document.body.dataset.screen = s; };
-function focus(i, snap) { const p = people[i], n = people[i - 1]; S.look({ x: n ? (p.x * .58 + n.x * .42) : p.x }, snap); }
+function focus(i, snap) { const p = people[i], n = people[i - 1]; S.look({ x: n ? (p.x * .58 + n.x * .42) : p.x, ty: innerHeight < 700 ? 3.4 : 2.7 }, snap); }
 
 function goTitle(snap) {
-  state = 'title'; screen('title'); S.calm();
+  state = 'title'; screen('title'); S.calm(); S.clearStamps();
   people.forEach(p => { p.th = p.hop = 0; S.setFace(p, 'left'); });
   rising = false;
   S.look({ x: people[LAST - 1].x, w: 6.6, yaw: .7, y: 2.2, ty: innerWidth > innerHeight ? 3.1 : 1.9 }, snap);
 }
 function restart() {
+  prefs = dealPrefs(); streak = total = 0; marks = C.staff.map(() => null); shot = null; $('score').textContent = 0; S.clearStamps();
   best = 0; won = false; fallen = 0; rising = false; hinted = false;
   people.forEach(p => { p.th = p.hop = 0; });
-  $('dots').innerHTML = '<i></i>'.repeat(LAST);
+  $('dots').innerHTML = '<i></i>'.repeat(LAST + 1);
   screen('play');
   setTurn(LAST, true);
 }
 function setTurn(i, snap) {
   cur = i; state = 'ready'; lean = newLean(); limit = limitOf(people[i].t);
   S.calm(); focus(i, snap);
-  people.forEach((p, k) => S.setFace(p, k < i ? 'right' : 'left'));
+  people.forEach((p, k) => S.setFace(p, k < i ? bossFace(k) : 'left'));
   $('who').textContent = tx.roles[i];
-  $('angle').className = $('left').className = '';
+  $('pref').textContent = tx[PREF[prefs[i - 1]]]; $('pref').className = prefs[i - 1];
+  $('angle').className = $('left').className = $('verdict').className = '';
   $('hint').hidden = hinted;
   [...$('dots').children].forEach((d, k) => { d.className = k < LAST - i ? 'done' : k === LAST - i ? 'now' : ''; });
 }
@@ -77,7 +86,7 @@ function release(t) {
 }
 let finger = null, spaceDown = false;
 addEventListener('pointerdown', e => {
-  if (e.target.closest('button,select,a')) { A.unlock(); return; }
+  if (e.target.closest('button,select,a,img')) { A.unlock(); return; }
   if (finger !== null || e.button > 0) return;
   finger = e.pointerId; press(e.timeStamp);
 });
@@ -89,25 +98,33 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.code === 'Space' && spaceDown) { spaceDown = false; e.preventDefault(); release(e.timeStamp); } });
 addEventListener('blur', () => { finger = null; spaceDown = false; release(performance.now()); });
-addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('contextmenu', e => { if (e.target.id !== 'doc') e.preventDefault(); }); // 書類の画像は長押しで保存できる
 document.addEventListener('touchmove', e => { if (document.body.dataset.screen !== 'how') e.preventDefault(); }, { passive: false });
 
 // ---- 結果 ----
 function bowed() {
   best = Math.max(best, lean.max); hinted = true;
+  const j = judge(lean.max / limit, C.staff[cur].need, prefs[cur - 1], streak);
+  streak = j.streak; total += j.points; marks[cur] = { th: lean.max };
+  S.stamp(people[cur], lean.max);
+  $('score').textContent = total;
+  $('verdict').textContent = tx[j.verdict];
+  $('points').textContent = `+${j.points}` + (j.mult > 1 ? `  ×${j.mult}` : '');
+  $('verdict').className = 'show ' + j.verdict;
   state = 'between'; wait = C.nextWait;
   people[cur].th = 0; S.calm(); S.setFace(people[cur], 'happy');
-  people[cur - 1].nod = .4;
+  S.setFace(people[cur - 1], j.verdict === 'shallow' ? 'brow' : j.verdict === 'great' ? 'happy' : bossFace(cur - 1));
+  if (j.verdict !== 'shallow') people[cur - 1].nod = .4;
   $('angle').textContent = deg(lean.max) + '°'; $('angle').className = 'show';
   $('left').textContent = fmt(tx.left, { d: deg(limit - lean.max) }); $('left').className = 'show';
-  A.play('stamp'); A.play('good', 1 + .25 * lean.max / limit, .5);
+  A.play('stamp'); if (j.verdict === 'great') A.play('good', 1 + .12 * j.mult, .7); else if (j.verdict === 'ok') A.play('good', .85, .3);
   if (navigator.vibrate) navigator.vibrate(12);
 }
 function fall() {
   state = 'topple'; fellAt = performance.now(); fallen = cur; front = cur; landed = false; acc = 0;
   people[cur].th = lean.th; startTopple(people, cur, lean.om);
   S.calm(); S.setFace(people[cur], 'panic');
-  $('who').textContent = ''; $('hint').hidden = true;
+  $('who').textContent = $('pref').textContent = ''; $('hint').hidden = true;
   if (navigator.vibrate) navigator.vibrate(30);
 }
 function onHit(i) {
@@ -126,18 +143,29 @@ function skipTopple() {
 }
 function showResult() {
   state = 'result'; screen('result'); rising = !won; riseT = 0;
-  $('rTitle').textContent = won ? tx.clear : tx.fell;
-  $('rLabel').textContent = won ? tx.deep : tx.count;
-  $('rNum').textContent = won ? deg(best) + '°' : fallen;
-  $('rSub').textContent = !won && best ? `${tx.deep} \u2068${deg(best)}°\u2069` : '';
+  if (!won) for (let i = 0; i <= fallen; i++) marks[i] = { th: people[i].th, fell: true };
+  const c = drawDocument({ tx, rtl: isRtl(lang), marks, won, score: total, best: deg(best), fallen, url: (location.host + location.pathname).replace(/\/(index\.html)?$/, '') });
+  const img = $('doc');
+  img.alt = `${won ? tx.clear : tx.fell} ${won ? `${tx.deep} ${deg(best)}°` : `${tx.count} ${fallen}`} ${tx.score} ${total}`;
+  img.style.visibility = 'hidden';
+  $('paper').querySelector('canvas')?.remove(); $('paper').prepend(c);  // 画像の変換を待たずに、まず描いたものを見せる
+  const mine = marks;                                   // すぐやり直した場合、古い画像は使わない
+  c.toBlob(b => {
+    if (!b || mine !== marks) return;
+    shot = new File([b], 'ojigi-hanko.png', { type: 'image/png' });
+    if (shotUrl) URL.revokeObjectURL(shotUrl);
+    img.src = shotUrl = URL.createObjectURL(b); img.style.visibility = '';
+  }, 'image/png');
 }
 let toastT;
 function toast(s) { $('toast').textContent = s; $('toast').className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { $('toast').className = ''; }, 1800); }
 async function share() {
   const url = `${location.origin}${location.pathname}?lang=${lang}`;
-  const text = `${fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${tx.title}`;
+  const text = `${fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${tx.score} ${total}\n${tx.title}`;
   if (navigator.share) {
-    try { await navigator.share({ title: tx.title, text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    // 画像付きで送ると url を捨てるアプリがあるため、本文にも入れる
+    const withImage = shot && navigator.canShare?.({ files: [shot] });
+    try { await navigator.share(withImage ? { files: [shot], text: `${text}\n${url}` } : { title: tx.title, text, url }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); }
   catch {
@@ -186,14 +214,25 @@ function frame(now) {
   } else if (state === 'between') {
     if ((wait -= dt) <= 0) {
       if (cur > 1) { S.setFace(people[cur], 'left'); setTurn(cur - 1); }
-      else { won = true; cur = 0; A.play('boom', 1.5, .8); S.look({ x: people[1].x, w: 6.8, ty: -.6 }); people.forEach(p => S.setFace(p, 'happy')); showResult(); }
+      else { // 10人目の会長は、誰にも頭を下げず、まっすぐ押すだけ
+        state = 'final'; cur = 0; riseT = 0; S.calm(); S.setFace(people[1], 'left');
+        S.look({ x: people[0].x + .4, w: 5.4, yaw: .25 });
+        $('who').textContent = tx.roles[0]; $('pref').textContent = '';
+        $('angle').className = $('left').className = $('verdict').className = '';
+        [...$('dots').children].forEach((d, k) => { d.className = k < LAST ? 'done' : 'now'; });
+      }
     }
+  } else if (state === 'final') {
+    const p = people[0], was = riseT; riseT += dt;
+    p.hop = riseT > .55 && riseT < .95 ? Math.sin((riseT - .55) / .4 * Math.PI) * .7 : 0;
+    if (was < .95 && riseT >= .95) { marks[0] = { th: 0 }; S.stamp(p, 0); A.play('boom', 1.4); A.play('stamp'); if (navigator.vibrate) navigator.vibrate(40); }
+    if (riseT > 1.6) { won = true; S.look({ x: people[1].x, w: 7, ty: under(-2.3) }); people.forEach(p => S.setFace(p, 'happy')); showResult(); }
   } else if (state === 'topple') {
     acc += dt * (people[0].falling && !landed ? C.topple.slow : 1);
     while (acc >= C.step) { acc -= C.step; stepTopple(people, fallen, onHit, onLand); }
     if (front > 0) S.look({ x: people[front].x - 1, w: 7 });
     else S.look({ x: people[0].x - .5, w: 6.2, yaw: .2, y: 1.5, ty: 1.9 });
-    if (landed && (wait -= dt) <= 0) { S.look({ x: people[0].x - .7, w: 6.8, yaw: .3, ty: -.6 }); showResult(); }
+    if (landed && (wait -= dt) <= 0) { S.look({ x: people[0].x - .7, w: 7, yaw: .3, ty: under(-2.6) }); showResult(); }
   } else if (state === 'result') {
     riseT += dt;
     if (rising) people.forEach((p, i) => {                            // すぐ起き上がって笑う
@@ -206,7 +245,7 @@ function frame(now) {
   }
   if (state === 'title' || state === 'ready') people.forEach((p, i) => { // まばたき
     const b = (time + i * 1.37) % 3.7 < .13;
-    S.setFace(p, b ? 'blink' : state === 'ready' && i < cur ? 'right' : 'left');
+    S.setFace(p, b ? 'blink' : state === 'ready' && i < cur ? bossFace(i) : 'left');
   });
   for (const p of people) if (p.nod > 0 && state !== 'topple') { p.nod -= dt; if (p.i !== cur || state === 'between') p.hop = Math.max(0, Math.sin((.4 - p.nod) / .4 * Math.PI)) * .16; if (p.nod <= 0) p.hop = 0; }
   S.render(dt, time, actor, q);

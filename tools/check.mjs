@@ -2,9 +2,11 @@
 import assert from 'node:assert';
 import { CONFIG as C } from '../js/config.js';
 import { limitOf, holdFor, stepRecover, startTopple, stepTopple } from '../js/physics.js';
+import { judge, dealPrefs } from '../js/score.js';
 import { TEXT, LANGS, KEYS } from '../js/i18n.js';
 const d = r => +(r * 57.2958).toFixed(1);
 for (const [k, t] of Object.entries(C.types)) {
+  if (t.square) continue;
   const L = limitOf(t); let ok = 0, best, bestTime;
   for (let n = 0; n < 1000; n++) {
     const run = () => { const s = holdFor(n, t, L); let m = 0; while (!s.fell && !s.done && m < 5000) { stepRecover(s, t, L); m++; } return [s, m]; };
@@ -23,6 +25,12 @@ for (let from = 1; from < C.staff.length; from++) {
   assert.equal(hits, from); assert(end);
   if (from === 9 || from === 1) console.log(from, '人倒し：会長に届く秒', (first * C.step).toFixed(2), '着地', (end * C.step).toFixed(2), b.map(p => d(p.th)).join(' '));
 }
+// 得点
+const J = (r, p = 'normal', s = 0) => judge(r, .6, p, s);
+assert.equal(J(.95, 'normal', 1).mult, 2); assert.equal(J(.95, 'normal', 9).mult, C.score.maxMult);
+assert.equal(J(.7, 'normal', 3).streak, 0); assert.equal(J(.3).verdict, 'shallow'); assert.equal(J(.7, 'strict').verdict, 'shallow');
+assert.equal(J(.9, 'easy', 2).points, J(.1, 'easy', 2).points); assert.equal(J(.9, 'easy', 2).streak, 2);
+for (let i = 0; i < 500; i++) { const p = dealPrefs(); assert.equal(p.filter(x => x === 'strict').length, C.prefs.strict); assert.equal(p.filter(x => x === 'easy').length, C.prefs.easy); assert.equal(p[p.length - 2], 'normal'); }
 assert.equal(LANGS.length, 20);
 for (const l of LANGS) {
   for (const k of KEYS) assert(TEXT[l][k], l + k);

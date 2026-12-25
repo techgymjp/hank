@@ -1,16 +1,18 @@
 // 描画に依存しない計算だけを置く。乱数は使わない。
 import { CONFIG as C } from './config.js';
 
-export const limitOf = t => Math.atan(t.w / t.h) * C.limitScale;
+export const limitOf = t => Math.atan(t.w / t.h) * C.limitScale * (t.limit || 1);
+// 頭が重い人は、ある角度から急に引っぱられる
+const lateOf = (s, t, limit) => t.late ? t.late * Math.max(0, s.th / limit - t.lateFrom) : 0;
 export const newLean = () => ({ th: 0, om: 0, t: 0, max: 0, fell: false, done: false });
 
 export function stepHold(s, t, limit) {
   s.t += C.step;
-  s.om += (t.push + t.surge * s.t) * C.step;
+  s.om += (t.push + t.surge * s.t + lateOf(s, t, limit)) * C.step;
   move(s, limit);
 }
 export function stepRecover(s, t, limit) {
-  s.om -= (t.brace + t.spring * Math.max(0, 1 - s.th / limit)) * C.step;
+  s.om -= (t.brace + t.spring * Math.max(0, 1 - s.th / limit) - lateOf(s, t, limit) * 0.3) * C.step;
   move(s, limit);
   if (s.th <= 0 && s.om < 0) {
     s.th = 0;
