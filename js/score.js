@@ -1,5 +1,5 @@
 // 得点の決まり。描画には依存しない。
-import { CONFIG as C } from './config.js?v=a03f1508cb';
+import { CONFIG as C } from './config.js?v=d6a4b1a31c';
 
 /** 好みの割り当て。人数は一定。新人の上司（最初の相手）は必ずふつう */
 export function dealPrefs(random = Math.random) {

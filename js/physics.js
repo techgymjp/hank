@@ -1,5 +1,5 @@
 // 描画に依存しない計算だけを置く。乱数は使わない。
-import { CONFIG as C } from './config.js?v=a03f1508cb';
+import { CONFIG as C } from './config.js?v=d6a4b1a31c';
 
 export const limitOf = t => Math.atan(t.w / t.h) * C.limitScale * (t.limit || 1);
 // 頭が重い人は、ある角度から急に引っぱられる

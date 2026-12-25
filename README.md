@@ -51,7 +51,7 @@ Web 版と同じゲームを Capacitor でアプリにしたもの。パッケ�
 
 ### Google Play へ出すまで
 
-1. AdMob で作った ID を入れる（アプリ ID とバナーは設定済み。インタースティシャルとリワードが残り）。アプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id`、広告ユニット ID 3つは `js/ads.js` の `production`（空の種類は出ない）
+1. AdMob の ID は設定済み。アプリ ID は `android/app/src/main/res/values/strings.xml` の `admob_app_id`、広告ユニット ID 3つは `js/ads.js` の `production`
 2. GitHub の Settings → Secrets and variables → Actions に、`ANDROID_KEYSTORE_BASE64`・`ANDROID_KEYSTORE_PASSWORD`・`ANDROID_KEY_ALIAS`・`ANDROID_KEY_PASSWORD` を登録する
 3. Actions の「Android build」を動かすと、本番広告で署名済みの `ojigi-hanko-release-aab` ができる
 4. Play Console に登録する。文章と画像は `docs/store/`
