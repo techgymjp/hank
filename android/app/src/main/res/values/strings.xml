@@ -5,6 +5,6 @@
     <string name="title_activity_main">Don’t Topple</string>
     <string name="package_name">jp.techgym.hank</string>
     <string name="custom_url_scheme">jp.techgym.hank</string>
-    <!-- AdMob のアプリ ID。いまは Google のテスト用。Google Play に出す前に本番の ID へ変える -->
-    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+    <!-- AdMob のアプリ ID -->
+    <string name="admob_app_id">ca-app-pub-6411535997477460~9658128350</string>
 </resources>

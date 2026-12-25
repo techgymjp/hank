@@ -1,13 +1,13 @@
 // Google AdMob の広告。Android アプリのときだけ動き、Web 版では何もしない。
 // techgymjp/jet-fighter の js/ads.js と同じ作り（ES モジュールにしただけ）
-import { AD_MODE } from './build-info.js?v=3a3673593d';
-import { hold } from './audio.js?v=3a3673593d';
+import { AD_MODE } from './build-info.js?v=a03f1508cb';
+import { hold } from './audio.js?v=a03f1508cb';
 
 const UNITS = {
   // Google 公式のテスト用
   test: { interstitial: 'ca-app-pub-3940256099942544/1033173712', rewarded: 'ca-app-pub-3940256099942544/5224354917', banner: 'ca-app-pub-3940256099942544/9214589741' },
   // 本番。空の種類は出さない。AdMob でアプリと広告ユニットを作ったら、ここに入れる（アプリ ID は android の strings.xml）
-  production: { interstitial: '', rewarded: '', banner: '' },
+  production: { interstitial: '', rewarded: '', banner: 'ca-app-pub-6411535997477460/5398630788' },
 };
 const RETRY_MS = 20000;
 const cap = globalThis.Capacitor;

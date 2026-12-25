@@ -1,5 +1,5 @@
 // 印影と、結果に出す決裁書の画像を描く。
-import { CONFIG as C } from './config.js?v=3a3673593d';
+import { CONFIG as C } from './config.js?v=a03f1508cb';
 const RED = '#d63a26', INK = '#2b1a14';
 
 /** 役職名だけの架空の印。中心(0,0)、半径r */
