@@ -34,7 +34,8 @@ npm i --no-save three@0.180.0 esbuild && npx esbuild tools/three-entry.js --bund
 
 Web 版と同じゲームを Capacitor でアプリにしたもの。パッケージ名は `jp.techgym.hank`（Google Play に一度出すと変えられない）。ゲームのファイルは同梱するので、通信がなくても遊べる。構成は techgymjp/jet-fighter の `docs/ANDROID_PORTING.md` と同じ。
 
-- リリース画面：https://github.com/techgymjp/hank/releases/tag/android-latest
+- Google Play：https://play.google.com/store/apps/details?id=jp.techgym.hank（Web 版の「遊び方」からもリンク。アプリの中には出さない）
+- 動作確認用のリリース画面：https://github.com/techgymjp/hank/releases/tag/android-latest
 - APK を直接：https://github.com/techgymjp/hank/releases/latest/download/ojigi-hanko.apk
 
 <img src="docs/apk-qr.png" alt="リリース画面の QR コード" width="180">

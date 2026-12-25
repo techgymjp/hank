@@ -1,12 +1,12 @@
-import { CONFIG as C } from './config.js?v=b5757cecc0';
-import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=b5757cecc0';
-import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=b5757cecc0';
-import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=b5757cecc0';
-import { drawDocument } from './doc.js?v=b5757cecc0';
-import * as S from './scene.js?v=b5757cecc0';
-import * as Ads from './ads.js?v=b5757cecc0';
-import { APP_VERSION } from './build-info.js?v=b5757cecc0';
-import * as A from './audio.js?v=b5757cecc0';
+import { CONFIG as C } from './config.js?v=d2ed663cb3';
+import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=d2ed663cb3';
+import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=d2ed663cb3';
+import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=d2ed663cb3';
+import { drawDocument } from './doc.js?v=d2ed663cb3';
+import * as S from './scene.js?v=d2ed663cb3';
+import * as Ads from './ads.js?v=d2ed663cb3';
+import { APP_VERSION } from './build-info.js?v=d2ed663cb3';
+import * as A from './audio.js?v=d2ed663cb3';
 
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem('hanko.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('hanko.' + k, v); } catch {} } };

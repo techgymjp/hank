@@ -329,7 +329,31 @@ for (const l of LANGS) KEYS3.forEach((k, i) => { TEXT[l][k] = T3[l][i]; });
 for (const l of LANGS) TEXT[l].save = SAVE[l];
 for (const l of LANGS) KEYS5.forEach((k, i) => { TEXT[l][k] = k === 'titles' ? T5[l][i].split(',') : T5[l][i]; });
 for (const l of LANGS) KEYS6.forEach((k, i) => { TEXT[l][k] = T6[l][i]; });
-KEYS.push(...KEYS6, ...KEYS2, ...KEYS3, ...KEYS5, 'save');
+// Web 版の遊び方に出す、Google Play へのリンク（アプリでは出さない）
+const PLAY_LINK = {
+  ja: 'Android 版（Google Play）',
+  en: 'Android app on Google Play',
+  es: 'App para Android en Google Play',
+  pt: 'App para Android no Google Play',
+  de: 'Android-App bei Google Play',
+  fr: 'Appli Android sur Google Play',
+  it: 'App Android su Google Play',
+  ko: 'Android 앱 (Google Play)',
+  'zh-Hant': 'Android 版 App（Google Play）',
+  id: 'Aplikasi Android di Google Play',
+  ru: 'Приложение для Android в Google Play',
+  vi: 'Ứng dụng Android trên Google Play',
+  tr: 'Google Play’de Android uygulaması',
+  th: 'แอป Android บน Google Play',
+  ar: 'تطبيق Android على Google Play',
+  hi: 'Google Play पर Android ऐप',
+  bn: 'Google Play-তে Android অ্যাপ',
+  ur: 'Google Play پر Android ایپ',
+  sw: 'Programu ya Android kwenye Google Play',
+  ta: 'Google Play-இல் Android ஆப்',
+};
+for (const l of LANGS) TEXT[l].play = PLAY_LINK[l];
+KEYS.push('play', ...KEYS6, ...KEYS2, ...KEYS3, ...KEYS5, 'save');
 for (const l of LANGS) TEXT[l].roles = TEXT[l].roles.split(',');
 export { KEYS };
 export const isRtl = l => l === 'ar' || l === 'ur';

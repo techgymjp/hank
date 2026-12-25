@@ -10,9 +10,14 @@ const version = process.env.VERSION_CODE ? `v${process.env.VERSION_NAME || pkg.v
 writeFileSync(new URL('js/build-info.js', out), `// ビルド時に生成\nexport const AD_MODE = '${mode}';\nexport const APP_VERSION = '${version}';\n`);
 // Web 版だけの部分は、隠すのではなくファイルから取り除く（使わない機能を入れたままにしない）
 const cut = (file, from, to) => {
-  const u = new URL(file, out), s = readFileSync(u, 'utf8'), a = s.indexOf(from), b = s.indexOf(to, a);
-  if (a < 0 || b < 0) throw new Error(`${from} が ${file} に見つからない`);
-  writeFileSync(u, s.slice(0, a) + s.slice(b + to.length));
+  const u = new URL(file, out); let s = readFileSync(u, 'utf8'), n = 0;
+  for (let a; (a = s.indexOf(from)) >= 0; n++) {
+    const b = s.indexOf(to, a);
+    if (b < 0) throw new Error(`${to} が ${file} に足りない`);
+    s = s.slice(0, a) + s.slice(b + to.length);
+  }
+  if (!n) throw new Error(`${from} が ${file} に見つからない`);
+  writeFileSync(u, s);
 };
 cut('js/main.js', '// @web-only', '// @web-only-end');
 cut('index.html', '<!-- @web-only -->', '<!-- @web-only-end -->');
