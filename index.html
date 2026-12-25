@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>おじぎハンコ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ハンコの社員になり、倒れる直前まで上司へおじぎをする指1本の3Dゲーム。">
+<meta name="theme-color" content="#d63a26">
+<meta property="og:title" content="おじぎハンコ">
+<meta property="og:description" content="深く下げろ。ただし、倒れるな。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://techgymjp.github.io/hank/">
+<meta property="og:image" content="https://techgymjp.github.io/hank/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/three.slim.js">
+<script type="module" src="js/main.js"></script>
+</head>
+<body data-screen="load">
+<canvas id="c"></canvas>
+
+<div id="hud" class="screen">
+  <p id="who"></p>
+  <div id="dots" aria-hidden="true"></div>
+  <p id="angle" role="status"></p>
+  <p id="left"></p>
+  <p id="hint" data-t="hint"></p>
+</div>
+
+<main id="title" class="screen">
+  <h1 data-t="title">おじぎハンコ</h1>
+  <div class="foot">
+    <div id="load"><span data-t="loading">読み込み中</span><progress id="bar" max="1" value="0"></progress></div>
+    <button id="start" class="main" data-t="start" disabled>はじめる</button>
+    <button id="howBtn" data-t="how">遊び方</button>
+    <label class="lang"><span class="sr" data-t="language">言語</span><select id="lang"></select></label>
+  </div>
+</main>
+
+<section id="how" class="screen" aria-labelledby="howH">
+  <div class="sheet">
+    <h2 id="howH" data-t="how">遊び方</h2>
+    <p class="lead" data-t="goal"></p>
+    <p class="touch" data-t="touch"></p>
+    <p class="pc" data-t="pc"></p>
+    <p data-t="speed"></p>
+    <p data-t="shape"></p>
+    <p data-t="fall"></p>
+    <p class="note" data-t="note"></p>
+    <button id="backBtn" class="main" data-t="back">もどる</button>
+  </div>
+</section>
+
+<section id="result" class="screen" aria-live="polite">
+  <div class="card">
+    <h2 id="rTitle"></h2>
+    <p id="rMain"><span id="rLabel"></span><strong id="rNum"></strong></p>
+    <p id="rSub"></p>
+    <button id="retry" class="main" data-t="retry"></button>
+    <div class="row"><button id="share" data-t="share"></button><button id="home" data-t="home"></button></div>
+  </div>
+</section>
+
+<button id="mute" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button>
+<p id="toast" role="status"></p>
+<noscript>JavaScript を有効にしてください。 Please enable JavaScript.</noscript>
+</body>
+</html>

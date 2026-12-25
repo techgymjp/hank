@@ -1,0 +1,24 @@
+# おじぎハンコ（段階1の試作）
+
+ハンコの社員になり、左の上司へ倒れる直前まで傾く、縦画面・指1本の3Dゲーム。
+
+- 公開先：https://techgymjp.github.io/hank/ （GitHub Pages、`main` ブランチの直下）
+- 組み立て作業は不要。`main` へプッシュすると反映される
+- 手元で動かす：`python3 -m http.server` のあと http://localhost:8000/
+
+| ファイル | 内容 |
+|---|---|
+| `js/config.js` | **調整する数値はすべてここ**（傾く速さ、戻る強さ、限界の角度、間隔、画質） |
+| `js/physics.js` | 傾きと将棋倒しの計算。乱数なし |
+| `js/scene.js` | 3Dの見た目とカメラ |
+| `js/audio.js` | 音。すべて計算で作り、外部音源は使わない |
+| `js/i18n.js` | 20言語の文言 |
+| `js/main.js` | 操作と進行 |
+
+確認：`node tools/check.mjs`（手ごたえの数値、再現性、文言の抜け）
+
+`vendor/three.slim.js` は three.js 0.180.0（MIT）から使う部分だけを抜き出したもの。作り直すとき：
+
+```bash
+npm i --no-save three@0.180.0 esbuild && npx esbuild tools/three-entry.js --bundle --minify --format=esm --legal-comments=inline --outfile=vendor/three.slim.js
+```

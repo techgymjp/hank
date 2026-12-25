@@ -1,0 +1,32 @@
+// 確認用： node tools/check.mjs  物理の手ごたえ、再現性、文言の抜けを調べる
+import assert from 'node:assert';
+import { CONFIG as C } from '../js/config.js';
+import { limitOf, holdFor, stepRecover, startTopple, stepTopple } from '../js/physics.js';
+import { TEXT, LANGS, KEYS } from '../js/i18n.js';
+const d = r => +(r * 57.2958).toFixed(1);
+for (const [k, t] of Object.entries(C.types)) {
+  const L = limitOf(t); let ok = 0, best, bestTime;
+  for (let n = 0; n < 1000; n++) {
+    const run = () => { const s = holdFor(n, t, L); let m = 0; while (!s.fell && !s.done && m < 5000) { stepRecover(s, t, L); m++; } return [s, m]; };
+    const [a, m] = run(); assert.deepEqual(a, run()[0]); assert(m < 5000);
+    if (a.fell) break; ok = n; best = a.max; bestTime = m;
+  }
+  let h = 0; while (!holdFor(h, t, L).fell) h++;
+  console.log(k, '限界', d(L), '最長で押せる秒', (ok * C.step).toFixed(3), 'その角度', d(best), '戻る秒', (bestTime * C.step).toFixed(2), '押し続けて倒れる秒', (h * C.step).toFixed(2));
+}
+for (let from = 1; from < C.staff.length; from++) {
+  let x = 0, prev = 0;
+  const b = C.staff.map((s, i) => { const t = C.types[s.type]; if (i) x += prev + C.gap + t.w / 2; prev = t.w / 2; return { x, w: t.w, h: t.h, th: 0, om: 0 }; });
+  b[from].th = limitOf(C.types[C.staff[from].type]); startTopple(b, from, .7);
+  let hits = 0, end = 0, first = 0, n = 0;
+  while (!end && n < 5000) { n++; stepTopple(b, from, i => { hits++; if (!i) first = n; }, i => { if (!i) end = n; }); }
+  assert.equal(hits, from); assert(end);
+  if (from === 9 || from === 1) console.log(from, '人倒し：会長に届く秒', (first * C.step).toFixed(2), '着地', (end * C.step).toFixed(2), b.map(p => d(p.th)).join(' '));
+}
+assert.equal(LANGS.length, 20);
+for (const l of LANGS) {
+  for (const k of KEYS) assert(TEXT[l][k], l + k);
+  assert.equal(TEXT[l].roles.length, C.staff.length, l);
+  assert(/\{d\}/.test(TEXT[l].left) && /\{n\}/.test(TEXT[l].shareFell) && /\{d\}/.test(TEXT[l].shareClear), l);
+}
+console.log('OK');
