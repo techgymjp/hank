@@ -1,0 +1,76 @@
+title: Patronu Devirme: Denge Oyunu
+short: Düşmeden patrona eğil! Tek parmakla oynanan denge, refleks ve domino oyunu.
+tagline: Düşmeden eğilebildiğin kadar eğil!
+h1: Basılı tut, eğil!
+h2: Sınıra yaklaş, puanı kap
+h3: Fazla mı eğildin? Domino!
+h4: Hedef: Selam tanrısı
+h5: Fazla mesai hiç bitmez
+h6: Tek parmakla 3D oyun
+notes: Oyunumuzun ilk sürümü yayında. Eğilebildiğin kadar eğil, ama sakın düşme!
+---
+Patronu Devirme! ofisteki en derin selamı vermeye çalıştığın, tek parmakla oynanan bir denge oyunudur. Bir hankoyu, yani Japonya'da kullanılan isim mührünü yönetir ve patronuna doğru cesaret edebildiğin kadar eğilirsin. Az eğilirsen formun "Onaylanmadı…" diye geri döner. Fazla eğilirsen bütün şirket, yönetim kurulu başkanına kadar domino taşı gibi devrilir.
+
+Kısa molalar için hızlı, komik ve basit bir 3D oyun: otobüs beklerken, iş arasında ya da uyumadan önce birkaç dakikada oynanır. Bütün görseller ve sesler uygulamanın içinde olduğu için metroda ya da uçakta, internetsiz de oynayabilirsin.
+
+■ BASILI TUT, BIRAK, DÜŞME
+- Ekrana basılı tutunca mührün yavaşça eğilir
+- Parmağını çekince ayaklarını yere basıp doğrulur, ama hemen durmaz
+- Beyaz çizgiyi geç ve düşmeden önce doğrul
+- Yeni çalışandan genel müdüre kadar ilerle; son olarak başkanın mührü de basılınca formun "Onaylandı!"
+
+Tek parmak yeterli. Oyun dikey ekranda oynandığı için tek elle de rahatça oynanır.
+
+■ GÜVENLİ OYNAMAK SIKICI, SINIRI ZORLA
+Tam düşecekken doğrulursan "Muhteşem selam!" yazısı çıkar, konfetiler uçuşur, davul gümbürder. Bunu art arda yaptıkça efektler coşar, puan çarpanın 5 katına kadar yükselir.
+
+Biraz daha mı eğilsen, yoksa şimdi mi bıraksan? Oyunun bütün heyecanı bu anlık kararda. Şansa yer yok: aynı basış her zaman aynı sonucu verir, yani çalıştıkça gerçekten ustalaşırsın.
+
+■ KAYBETMEK BİLE EĞLENCELİ
+Fazla eğilirsen yanındaki patrona çarparsın, o da bir sonrakine, o da ötekine… Takım lideri, yönetici, bölüm müdürü, genel müdür derken bütün hiyerarşi zincirleme devrilir. Başkan ise ağır çekimde düşer.
+
+Sonra herkes gülümseyerek ayağa kalkar. Kimse kızmaz, kimsenin canı yanmaz.
+
+■ HERKES BAŞKA TÜRLÜ DEVRİLİR
+- İncecik yeni çalışan çabuk eğilir, çabuk düşer
+- Geniş yapılı yönetici ağır başlar, ağır durur
+- Başı ağır olan bölüm müdürü yarı yolda birden hızlanır
+- Tıknaz genel müdür kolay kolay devrilmez
+
+Eğim açısını izle, gıcırtıyı dinle, masadan kalkan ayağa dikkat et. Ne zaman bırakacağını bunlar söyler.
+
+■ PATRONUN YÜZÜNÜ OKU
+Her patronun havası farklıdır. Kaşları çatık olan derin selamı sever, sıradan bir selamla yetinmez. Uykulu olan ise hiç umursamaz; hafif bir selam yeter, riske girmene gerek yok. Patronların sırası her seferinde değiştiği için oyun kendini tekrar etmez.
+
+■ ALTI UNVAN VE KENDİ REKORUN
+Sona ulaştığında puanına göre bir unvan kazanırsın: Stajyer, Profesyonel, Usta selamcı, Selam uzmanı, Selam üstadı ve en sonunda Selam tanrısı. Sonuç ekranında bir sonraki unvana kaç puan kaldığını görürsün.
+
+■ FAZLA MESAİ: SONSUZ MOD
+"Fazla mesai" modunda biten her sayfanın ardından yenisi gelir. Her sayfada daha hızlı eğilirsin, dışarıda hava yavaş yavaş kararır. Kaç sayfa dayanabilirsin?
+
+■ ONAY FORMUNU PAYLAŞ
+Her oyunun sonunda kırmızı mühürlerle dolu bir onay formu çıkar. Her mühür, tam senin eğildiğin açıyla basılmıştır. Resmi arkadaşlarına, ailene ya da iş arkadaşlarına gönder; bakalım puanını kim geçecek?
+
+■ BUNLARI SEVİYORSAN TAM SANA GÖRE
+- Birkaç saniyede öğrenilen basit oyunlar
+- Zamanlama, refleks ve beceri oyunları
+- Denge oyunları, fizik oyunları ve domino devirme
+- Komik, tuhaf ve biraz absürt oyunlar
+- Ofis mizahı, patron şakaları ve Japon kültürü
+- Molada ya da yolda can sıkıntısını gideren internetsiz oyunlar
+- Arkadaşlarla rekor yarışı
+
+■ SIK SORULAN SORULAR
+İnternet olmadan oynanır mı?
+Evet. Görseller ve sesler uygulamanın içinde olduğu için oyun çevrimdışı çalışır.
+
+Kaybedince baştan mı başlıyorum?
+Şart değil. Bir reklam videosunu sonuna kadar izleyerek aynı kişiden devam edebilirsin. Bunu bir oyunda en fazla üç kez yapabilirsin.
+
+Hangi diller var?
+Türkçe dahil 20 dil. Ana ekrandan istediğin zaman değiştirebilirsin.
+
+■ BİLGİN OLSUN
+Japonya'da bazı iş yerlerinde mührün patronun mührüne doğru eğik basıldığı söylenir. Bu, resmî bir görgü kuralı değildir. Oyundaki bütün şirketler ve kişiler hayal ürünüdür. Uygulamada reklam gösterilir.
+
+İyice eğil. Yeter ki düşme.
