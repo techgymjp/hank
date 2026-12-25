@@ -7,7 +7,7 @@ h3: Troppo giù? Domino!
 h4: Dio degli inchini!
 h5: Straordinari senza fine
 h6: Gioco 3D con un dito
-notes: Prima versione di “Non far cadere il capo!”. Inchinati più in basso che puoi, ma senza cadere!
+notes: Condivisione migliorata: ora il link apre subito il gioco.
 ---
 Non far cadere il capo! è un gioco di equilibrio con un solo dito, in cui conta l’inchino più profondo dell’ufficio. Sei un hanko, un timbro giapponese con il proprio nome, usato come firma, e ti pieghi verso il capo fin dove hai il coraggio di arrivare. Troppo poco? Il modulo torna indietro: “Non approvato…”. Troppo? Tutta l’azienda cade come tessere del domino, fino al presidente.
 

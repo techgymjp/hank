@@ -7,7 +7,7 @@ h3: Fazla mı eğildin? Domino!
 h4: Hedef: Selam tanrısı
 h5: Fazla mesai hiç bitmez
 h6: Tek parmakla 3D oyun
-notes: Oyunumuzun ilk sürümü yayında. Eğilebildiğin kadar eğil, ama sakın düşme!
+notes: Paylaşım iyileştirildi: Bağlantı artık doğrudan oyunu açıyor.
 ---
 Patronu Devirme! ofisteki en derin selamı vermeye çalıştığın, tek parmakla oynanan bir denge oyunudur. Bir hankoyu, yani Japonya'da kullanılan isim mührünü yönetir ve patronuna doğru cesaret edebildiğin kadar eğilirsin. Az eğilirsen formun "Onaylanmadı…" diye geri döner. Fazla eğilirsen bütün şirket, yönetim kurulu başkanına kadar domino taşı gibi devrilir.
 

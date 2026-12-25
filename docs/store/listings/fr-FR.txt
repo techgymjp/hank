@@ -7,7 +7,7 @@ h3: Trop bas ? Dominos !
 h4: Deviens le Dieu du salut
 h5: Heures sup sans fin
 h6: Jeu 3D à un seul doigt
-notes: Toute première version de « Ne fais pas tomber le patron ! ». Incline-toi le plus bas possible, sans tomber !
+notes: Partage amélioré : le lien ouvre maintenant directement le jeu.
 ---
 Ne fais pas tomber le patron ! est un jeu d’équilibre qui se joue à un doigt, où il faut réussir le salut le plus profond du bureau. Tu es un hanko, un tampon japonais gravé à son nom et utilisé comme signature, et tu te penches vers ton chef aussi bas que tu l’oses. Pas assez ? Ta fiche revient avec la mention « Refusé… ». Trop ? Toute l’entreprise tombe comme des dominos, jusqu’au président.
 

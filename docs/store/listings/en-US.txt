@@ -7,7 +7,7 @@ h3: Too low? Domino time!
 h4: Become the God of Bowing
 h5: Endless Overtime mode
 h6: A one-finger 3D game
-notes: Our very first release. Bow as low as you dare!
+notes: Improved sharing: the link you send now opens the game right away.
 ---
 Don't Topple the Boss! is a one-finger balance game about the lowest bow in the office. You play a hanko, a Japanese name stamp, leaning toward your boss as far as you dare. Too shallow and your form comes back "Not approved…". Too deep and you knock over the whole company like dominoes, right up to the chairman.
 

@@ -7,7 +7,7 @@ h3: ¿Te pasas? ¡Dominó!
 h4: ¡Dios de las reverencias!
 h5: Horas extra sin fin
 h6: Juego 3D con un dedo
-notes: Primera versión de «¡No tumbes al jefe!». Inclínate todo lo que puedas, ¡pero no te caigas!
+notes: Mejoramos la opción de compartir: el enlace ahora abre el juego directamente.
 ---
 ¡No tumbes al jefe! es un juego de equilibrio que se maneja con un solo dedo y en el que gana quien hace la reverencia más profunda de la oficina. Eres un hanko, un sello japonés con el nombre de su dueño que sirve de firma, y te inclinas ante tu jefe todo lo que te atrevas. Si te quedas corto, verás un «No aprobado…». Si te pasas, toda la empresa cae como fichas de dominó, hasta el presidente.
 

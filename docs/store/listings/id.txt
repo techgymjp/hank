@@ -7,7 +7,7 @@ h3: Kelewatan? Jadi domino!
 h4: Jadilah Dewa membungkuk
 h5: Mode Lembur tanpa akhir
 h6: Game 3D satu jari
-notes: Rilis perdana Jangan Jatuhkan Bos! Membungkuklah serendah mungkin, asal jangan sampai jatuh.
+notes: Fitur berbagi diperbaiki: tautannya kini langsung membuka game.
 ---
 Jangan Jatuhkan Bos! adalah game keseimbangan satu jari tentang bungkukan paling rendah di kantor. Kamu bermain sebagai hanko, stempel nama khas Jepang, dan harus membungkuk kepada atasan di sebelahmu. Kurang rendah, dokumenmu "Tidak disetujui…". Terlalu rendah, satu kantor roboh seperti domino sampai ke komisaris utama!
 

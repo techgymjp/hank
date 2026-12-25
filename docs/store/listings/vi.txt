@@ -7,7 +7,7 @@ h3: Cúi quá đà là đổ domino!
 h4: Trở thành Thần cúi chào
 h5: Chế độ Tăng ca bất tận
 h6: Game 3D chơi một ngón
-notes: Phiên bản đầu tiên của Đừng làm ngã sếp! Hãy cúi chào thật thấp, miễn là đừng ngã.
+notes: Cải thiện tính năng chia sẻ: liên kết giờ mở thẳng trò chơi.
 ---
 Đừng làm ngã sếp! là game giữ thăng bằng chơi bằng một ngón tay, kể về cú cúi chào thấp nhất văn phòng. Bạn vào vai hanko, con dấu khắc tên của người Nhật, và phải cúi chào vị sếp đứng ngay bên cạnh. Cúi chưa đủ thấp thì giấy tờ "Không được duyệt…". Cúi quá đà thì cả công ty đổ như domino, tới tận chủ tịch!
 

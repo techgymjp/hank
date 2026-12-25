@@ -7,7 +7,7 @@ h3: Zu tief? Domino-Effekt!
 h4: Gott der Verbeugung
 h5: Überstunden ohne Ende
 h6: 3D-Spiel mit 1 Finger
-notes: Die allererste Version von „Wirf den Chef nicht um!“. Verbeuge dich, so tief du dich traust!
+notes: Teilen verbessert: Der Link öffnet jetzt direkt das Spiel.
 ---
 Wirf den Chef nicht um! ist ein Balance-Spiel für einen Finger, in dem es um die tiefste Verbeugung im ganzen Büro geht. Du spielst einen Hanko, einen japanischen Namensstempel, und neigst dich so weit zum Chef, wie du dich traust. Zu wenig, und dein Formular kommt zurück: „Nicht genehmigt …“. Zu viel, und die ganze Firma fällt um wie Dominosteine, bis hin zum Vorsitzenden.
 

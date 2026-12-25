@@ -7,7 +7,7 @@ h3: Passou do ponto? Dominó!
 h4: Deus das reverências!
 h5: Hora extra sem fim
 h6: Jogo 3D com um dedo só
-notes: Primeira versão de “Não derrube o chefe!”. Curve-se o máximo que puder, só não vale cair!
+notes: Melhoramos o compartilhamento: o link agora abre o jogo diretamente.
 ---
 Não derrube o chefe! é um jogo de equilíbrio com um dedo só, em que vence a reverência mais baixa do escritório. Você é um hanko, um carimbo japonês com o nome da pessoa, usado como assinatura, e se inclina para o chefe até onde tiver coragem. Se for pouco, a folha volta com “Não aprovado…”. Se for demais, a empresa inteira cai como dominós, até o presidente.
 
