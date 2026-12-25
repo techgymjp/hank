@@ -1,12 +1,12 @@
-import { CONFIG as C } from './config.js?v=d6a4b1a31c';
-import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=d6a4b1a31c';
-import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=d6a4b1a31c';
-import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=d6a4b1a31c';
-import { drawDocument } from './doc.js?v=d6a4b1a31c';
-import * as S from './scene.js?v=d6a4b1a31c';
-import * as Ads from './ads.js?v=d6a4b1a31c';
-import { APP_VERSION } from './build-info.js?v=d6a4b1a31c';
-import * as A from './audio.js?v=d6a4b1a31c';
+import { CONFIG as C } from './config.js?v=b5757cecc0';
+import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=b5757cecc0';
+import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=b5757cecc0';
+import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=b5757cecc0';
+import { drawDocument } from './doc.js?v=b5757cecc0';
+import * as S from './scene.js?v=b5757cecc0';
+import * as Ads from './ads.js?v=b5757cecc0';
+import { APP_VERSION } from './build-info.js?v=b5757cecc0';
+import * as A from './audio.js?v=b5757cecc0';
 
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem('hanko.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('hanko.' + k, v); } catch {} } };
@@ -67,6 +67,13 @@ function goTitle(snap) {
   S.look({ x: people[LAST - 1].x, w: !wide() && room() < 600 ? 8 : 6.6, yaw: .7, y: 2.2, ty: (wide() ? 2.4 : room() < 600 ? 1.3 : room() < 700 ? 1.2 : 1.9) - (Ads.native ? .45 : 0), side: wide() ? .5 : 0 }, snap);
 }
 const bestKey = () => over ? 'best.over' : 'best.normal';
+// 長い言葉の言語でも画面の端に付かないように、1行の幅を画面に収める
+function fitLine(e) {
+  e.style.cssText = 'width:max-content;white-space:nowrap';
+  const big = e.classList.contains('great') ? +getComputedStyle(e).getPropertyValue('--s') || 1 : 1; // 連続成功で大きくなる分
+  const k = innerWidth * .94 / (e.offsetWidth * big), px = parseFloat(getComputedStyle(e).fontSize);
+  e.style.cssText = k < 1 ? `font-size:${(px * k).toFixed(1)}px` : '';
+}
 function begin(mode) { over = mode; restart(); }
 function newSheet() { prefs = dealPrefs(); marks = C.staff.map(() => null); S.clearStamps(); S.night(over ? Math.min(1, .25 + (sheet - 1) * C.overtime.dark) : 0); showInfo(); }
 function addScore(n) {
@@ -150,6 +157,7 @@ function bowed() {
   $('left').textContent = fmt(tx.left, { d: deg(limit - lean.max) }); $('left').className = 'show';
   if (back) { A.play('paper', .8); A.play('clack', .5, .7); } else A.play('stamp');
   if (j.verdict === 'great') { cheer(j.mult); wait = C.fx.wait; } else if (j.verdict === 'ok') { A.play('good', .85, .5); S.burst(people[cur], 12); }
+  fitLine($('verdict'));
   if (navigator.vibrate) navigator.vibrate(12);
 }
 /** 見事なおじぎの演出。n=続いた回数（倍率）。揺れ、寄り、集中線、紙吹雪、太鼓を重ね、続くほど強くする */
@@ -324,7 +332,7 @@ function frame(now) {
     p.hop = riseT > .55 && riseT < .95 ? Math.sin((riseT - .55) / .4 * Math.PI) * .7 : 0;
     if (was < .95 && riseT >= .95) { marks[0] = { th: 0 }; S.stamp(p, 0);
       const bonus = C.clearBonus; addScore(bonus);
-      $('verdict').textContent = tx.clear; $('points').textContent = `+${bonus}`; $('verdict').className = 'show great'; cheer(C.score.maxMult, p); A.play('boom', 1.4); A.play('stamp'); if (navigator.vibrate) navigator.vibrate(40); }
+      $('verdict').textContent = tx.clear; $('points').textContent = `+${bonus}`; $('verdict').className = 'show great'; cheer(C.score.maxMult, p); fitLine($('verdict')); A.play('boom', 1.4); A.play('stamp'); if (navigator.vibrate) navigator.vibrate(40); }
     if (riseT > 2 && over) { // 残業は次の書類へ
       sheet++; people.forEach(q => { q.hop = 0; }); newSheet(); setTurn(LAST, true); A.play('paper');
     } else if (riseT > 2) { won = true; S.look({ x: people[1].x, w: 7, ty: under(-2.3) }); people.forEach(p => S.setFace(p, 'happy')); showResult(); }
