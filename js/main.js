@@ -47,7 +47,9 @@ const textSide = () => wide() ? .36 : 0;
 const under = y => wide() ? -.9 : innerHeight < 600 ? y + 1 : y;   // 書類の上に人物が見える高さ
 const PREF = { normal: 'prefNormal', strict: 'prefStrict', easy: 'prefEasy' };
 const screen = s => { document.body.dataset.screen = s; };
-function focus(i, snap) { const p = people[i], n = people[i - 1]; S.look({ x: n ? (p.x * .58 + n.x * .42) : p.x, ...(wide() ? { side: textSide() } : innerHeight < 600 ? { ty: 3.9, w: 5.7 } : innerHeight < 700 ? { ty: 3.6 } : {}) }, snap); }
+function focus(i, snap) { const p = people[i], n = people[i - 1]; S.look(S.fit({ x: n ? (p.x * .58 + n.x * .42) : p.x, side: textSide() }, p.x, headRoom()), snap); }
+// 頭より上に空けておく高さ。縦長では上に文字、横長では文字が左なので少しでよい
+const headRoom = () => wide() ? 24 : innerHeight < 600 ? 222 : innerHeight < 700 ? 268 : 316;
 
 function goTitle(snap) {
   A.music(null); S.night(0);
@@ -252,7 +254,7 @@ function frame(now) {
       if (cur > 1) { S.setFace(people[cur], 'left'); setTurn(cur - 1); }
       else { // 10人目の会長は、誰にも頭を下げず、まっすぐ押すだけ
         state = 'final'; cur = 0; riseT = 0; S.calm(); S.setFace(people[1], 'left');
-        S.look({ x: people[0].x + .4, w: 5.4, yaw: .25, side: textSide() });
+        S.look(S.fit({ x: people[0].x + .4, w: 5.4, yaw: .25, side: textSide() }, people[0].x, headRoom()));
         $('who').textContent = tx.roles[0]; $('pref').textContent = '';
         $('angle').className = $('left').className = $('verdict').className = '';
         [...$('dots').children].forEach((d, k) => { d.className = k < LAST ? 'done' : 'now'; });

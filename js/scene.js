@@ -212,18 +212,38 @@ export function stamp(p, th) { p.mark.visible = true; p.mark.rotation.y = th; p.
 export function clearStamps() { people.forEach(p => { p.mark.visible = false; p.ink = 0; }); }
 export function calm() { legR.visible = false; sweat.forEach(m => m.visible = false); }
 
+function aim(o) {
+  const half = Math.tan(C.camera.fov * Math.PI / 360);
+  const d = Math.max(o.w / 2 / (half * camera.aspect * (1 - o.side)), o.w * .62 / half);
+  camera.position.set(o.x + Math.sin(o.yaw) * d, o.y, Math.cos(o.yaw) * d);
+  camera.lookAt(o.x, o.ty, 0);
+  // side=左側の文字に使う幅の割合。そのぶん絵を右へ寄せる
+  const W = innerWidth, H = innerHeight;
+  camera.setViewOffset(W, H, -o.side * W / 2, 0, W, H);
+  camera.updateMatrixWorld();
+}
+/**
+ * 頭から足元の印までが必ず画面に入る位置を求める。どの画面サイズでも切れないようにするため。
+ * x=立っている人の位置 top=頭より上に空ける高さ（文字の分、ピクセル）
+ */
+export function fit(o, x, top) {
+  const v = { ...goal, w: C.camera.width, yaw: C.camera.yaw, y: C.camera.height, ty: 2.7, side: 0, ...o };
+  const low = innerHeight - 10, headY = () => toScreen(x, 3.75, 0)[1], markY = () => toScreen(x, 0, MARK_Z + .95)[1];
+  for (; v.w < 16; v.w += .2) {
+    v.ty = 2.7; aim(v);
+    for (let n = 0; n < 200 && markY() > low; n++) { v.ty -= .05; aim(v); }     // 下が切れるなら絵を上げる
+    if (headY() >= top) break;
+    for (let n = 0; n < 200 && headY() < top; n++) { v.ty += .05; aim(v); }     // 文字に重なるなら絵を下げる
+    if (markY() <= low) break;
+  }
+  return v;
+}
 export function render(dt, time, actor, q) {
   const k = 1 - Math.exp(-C.camera.follow * dt);
   for (const n in cam) cam[n] += (goal[n] - cam[n]) * k;
   for (const p of people) { pose(p, time); if (p.ink > 0) { p.ink = Math.max(0, p.ink - dt * 6); p.mark.scale.setScalar(1 + p.ink * .5); } }
   if (actor) strain(actor, q, time);
-  const half = Math.tan(C.camera.fov * Math.PI / 360);
-  const d = Math.max(cam.w / 2 / (half * camera.aspect * (1 - cam.side)), cam.w * .62 / half);
-  camera.position.set(cam.x + Math.sin(cam.yaw) * d, cam.y, Math.cos(cam.yaw) * d);
-  camera.lookAt(cam.x, cam.ty, 0);
-  // side=左側の文字に使う幅の割合。そのぶん絵を右へ寄せる
-  const W = innerWidth, H = innerHeight;
-  camera.setViewOffset(W, H, -cam.side * W / 2, 0, W, H);
+  aim(cam);
   renderer.render(scene, camera);
 }
 /** すべての表情と材質を一度描き、遊んでいる途中の引っかかりをなくす */
@@ -237,4 +257,9 @@ export function watchSpeed(ms) {
   if (++cnt < 45) return;
   if (acc / cnt > C.quality.slowFrame && ratio > C.quality.min) { ratio = Math.max(C.quality.min, ratio * .8); resize(); }
   acc = cnt = 0;
+}
+/** 空間の点が画面のどこに写るか（ピクセル）。画面に収まっているかの確認用 */
+export function toScreen(x, y, z) {
+  const v = new T.Vector3(x, y, z).project(camera);
+  return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight];
 }

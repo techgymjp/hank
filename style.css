@@ -98,3 +98,4 @@ html:is([lang=ja],[lang=ko],[lang=zh-Hant]) h1{word-break:keep-all}
 @media (orientation:portrait) and (min-height:701px) and (max-width:500px){#verdict,#points{font-size:22px}#left{font-size:17px}}
 @media (orientation:landscape) and (max-height:520px){.foot button:not(.main){font-size:14px;padding:4px 6px;line-height:1.25}}
 @media (orientation:landscape) and (min-height:600px){#who{font-size:26px}#pref{font-size:18px}#info{font-size:16px}#score{font-size:44px}#dots i{width:12px;height:12px}}
+@media (orientation:portrait) and (max-width:400px){#who{font-size:19px;padding:0 62px}}
