@@ -1,7 +1,7 @@
 // Google AdMob の広告。Android アプリのときだけ動き、Web 版では何もしない。
 // techgymjp/jet-fighter の js/ads.js と同じ作り（ES モジュールにしただけ）
-import { AD_MODE } from './build-info.js?v=d2ed663cb3';
-import { hold } from './audio.js?v=d2ed663cb3';
+import { AD_MODE } from './build-info.js?v=a46b6dc755';
+import { hold } from './audio.js?v=a46b6dc755';
 
 const UNITS = {
   // Google 公式のテスト用

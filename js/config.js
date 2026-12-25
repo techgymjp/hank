@@ -1,6 +1,7 @@
 // 調整する数値は、すべてこのファイルにまとめる。角度の速さはラジアン/秒、時間は秒。
 export const CONFIG = {
-  shareUrl: 'https://techgym.jp/column/claude-code-game-hank/', // シェアボタンで送るURL（日本語で遊んだとき）
+  shareUrl: 'https://techgymjp.github.io/hank/', // シェアボタンで送るURL（日本語で遊んだとき）
+  shareTag: '#techgym', // シェア文の最後に付ける
   shareUrlOther: 'https://techgymjp.github.io/hank/en/',         // 同（日本語以外で遊んだとき）
   step: 1 / 240,          // 計算の刻み。同じ押し方なら必ず同じ結果になる
   limitScale: 1.25,       // 倒れる限界 = atan(太さ/高さ) × この倍率

@@ -1,12 +1,12 @@
-import { CONFIG as C } from './config.js?v=d2ed663cb3';
-import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=d2ed663cb3';
-import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=d2ed663cb3';
-import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=d2ed663cb3';
-import { drawDocument } from './doc.js?v=d2ed663cb3';
-import * as S from './scene.js?v=d2ed663cb3';
-import * as Ads from './ads.js?v=d2ed663cb3';
-import { APP_VERSION } from './build-info.js?v=d2ed663cb3';
-import * as A from './audio.js?v=d2ed663cb3';
+import { CONFIG as C } from './config.js?v=a46b6dc755';
+import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=a46b6dc755';
+import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=a46b6dc755';
+import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=a46b6dc755';
+import { drawDocument } from './doc.js?v=a46b6dc755';
+import * as S from './scene.js?v=a46b6dc755';
+import * as Ads from './ads.js?v=a46b6dc755';
+import { APP_VERSION } from './build-info.js?v=a46b6dc755';
+import * as A from './audio.js?v=a46b6dc755';
 
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem('hanko.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('hanko.' + k, v); } catch {} } };
@@ -248,7 +248,7 @@ async function shareApp(text, url) {
 }
 async function share() {
   const url = lang === 'ja' ? C.shareUrl : C.shareUrlOther;
-  const text = `${rank ? `【${tx.titles[rank.i]}】` : ''}${lost ? tx.lost : fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${over ? `${tx.over} ${fmt(tx.sheet, { n: sheet })} / ` : ''}${tx.score} ${total}${redos ? ` / ${fmt(tx.redoN, { n: redos })}` : ''}\n${tx.beat}\n${tx.title}`;
+  const text = `${rank ? `【${tx.titles[rank.i]}】` : ''}${lost ? tx.lost : fmt(won ? tx.shareClear : tx.shareFell, { n: fallen, d: deg(best) })}\n${over ? `${tx.over} ${fmt(tx.sheet, { n: sheet })} / ` : ''}${tx.score} ${total}${redos ? ` / ${fmt(tx.redoN, { n: redos })}` : ''}\n${tx.beat}\n${tx.title} ${C.shareTag}`;
   if (Ads.native) { await shareApp(text, url); return; }
   if (navigator.share) {
     // 画像付きで送ると url を捨てるアプリがあるため、本文にも入れる
