@@ -1,12 +1,12 @@
-import { CONFIG as C } from './config.js?v=a46b6dc755';
-import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=a46b6dc755';
-import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=a46b6dc755';
-import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=a46b6dc755';
-import { drawDocument } from './doc.js?v=a46b6dc755';
-import * as S from './scene.js?v=a46b6dc755';
-import * as Ads from './ads.js?v=a46b6dc755';
-import { APP_VERSION } from './build-info.js?v=a46b6dc755';
-import * as A from './audio.js?v=a46b6dc755';
+import { CONFIG as C } from './config.js?v=f6785527d6';
+import { limitOf, newLean, holdFor, stepHold, stepRecover, startTopple, stepTopple } from './physics.js?v=f6785527d6';
+import { TEXT, LANGS, isRtl, pickLang } from './i18n.js?v=f6785527d6';
+import { judge, dealPrefs, tired, needOf, rankOf } from './score.js?v=f6785527d6';
+import { setWords, drawDocument } from './doc.js?v=f6785527d6';
+import * as S from './scene.js?v=f6785527d6';
+import * as Ads from './ads.js?v=f6785527d6';
+import { APP_VERSION } from './build-info.js?v=f6785527d6';
+import * as A from './audio.js?v=f6785527d6';
 
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem('hanko.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('hanko.' + k, v); } catch {} } };
@@ -18,6 +18,12 @@ const people = S.people, LAST = C.staff.length - 1;
 const EN_PAGE = /\/en\/(index\.html)?$/.test(location.pathname);   // 英語の公開ページは、端末の言語に関係なく英語で始める
 let lang = pickLang([new URLSearchParams(location.search).get('lang'), EN_PAGE && 'en', store.get('lang'), ...(navigator.languages || [navigator.language])]);
 let tx = TEXT[lang];
+// 長い単語の言語（スワヒリ語など）で、タイトルが画面や左半分からはみ出さないようにする
+function fitTitle() {
+  const h = document.querySelector('h1'), r = document.createRange(); h.style.fontSize = ''; r.selectNodeContents(h);
+  const k = innerWidth * (innerWidth > innerHeight ? .47 : .92) / (r.getBoundingClientRect().width || 1);
+  if (k < 1) h.style.fontSize = `${(parseFloat(getComputedStyle(h).fontSize) * k).toFixed(1)}px`;
+}
 function applyLang(l) {
   lang = l; tx = TEXT[l];
   document.documentElement.lang = l;
@@ -25,6 +31,7 @@ function applyLang(l) {
   document.title = tx.title;
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = tx[e.dataset.t]; });
   $('mute').setAttribute('aria-label', tx.sound);
+  setWords(tx.seals); S.drawWords(); fitTitle();
   $('privacy').href = l === 'ja' ? 'https://techgym.jp/privacy-policy/' : 'https://techgym.jp/privacy-policy-en/';
 }
 $('lang').append(...LANGS.map(l => new Option(TEXT[l].name, l)));
@@ -61,7 +68,7 @@ const headRoom = () => wide() ? 24 : innerHeight < 600 ? 222 : innerHeight < 700
 
 function goTitle(snap) {
   A.music(null); S.night(0); S.goalAt(null);
-  state = 'title'; screen('title'); S.calm(); S.clearStamps();
+  state = 'title'; screen('title'); fitTitle(); S.calm(); S.clearStamps();
   people.forEach(p => { p.th = p.hop = 0; S.setFace(p, 'left'); });
   rising = false;
   S.look({ x: people[LAST - 1].x, w: !wide() && room() < 600 ? 8 : 6.6, yaw: .7, y: 2.2, ty: (wide() ? 2.4 : room() < 600 ? 1.3 : room() < 700 ? 1.2 : 1.9) - (Ads.native ? .45 : 0), side: wide() ? .5 : 0 }, snap);
@@ -277,7 +284,7 @@ async function go(f) {
 }
 $('start').onclick = () => go(() => begin(false)); $('over').onclick = () => go(() => begin(true)); $('retry').onclick = () => go(restart); $('share').onclick = share;
 $('home').onclick = () => go(() => goTitle(true));
-addEventListener('resize', () => { if (state === 'title') goTitle(true); else if (['ready', 'hold', 'recover', 'between'].includes(state)) focus(cur, true); });
+addEventListener('resize', () => { if (state === 'title') { goTitle(true); fitTitle(); } else if (['ready', 'hold', 'recover', 'between'].includes(state)) focus(cur, true); });
 $('howBtn').onclick = () => { state = 'how'; screen('how'); $('how').scrollTop = 0; };
 $('backBtn').onclick = () => go(() => goTitle(true));
 let muted = store.get('muted') === '1';

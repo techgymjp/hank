@@ -1,17 +1,36 @@
 // 印影と、結果に出す決裁書の画像を描く。
-import { CONFIG as C } from './config.js?v=a46b6dc755';
+import { CONFIG as C } from './config.js?v=f6785527d6';
 const RED = '#d63a26', INK = '#2b1a14';
 
+// 印に彫る文字。言語を変えるたびに入れ替える
+let words = [];
+export const setWords = w => { words = w; };
+/** 漢字やハングルの2文字は縦に、ほかは横に並べる */
+export const isTall = () => /^[\u3400-\u9fff\uac00-\ud7af]{2}$/.test(words[0]);
+/** 中心(0,0)、半径 a×b の楕円（square なら四角）に収まる最大の大きさで、印の文字を書く */
+export function sealText(g, i, a, b, square) {
+  const tall = isTall(), lines = tall ? [...words[i]] : words[i].split('|');
+  const fam = tall ? '"Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho","Songti TC","Noto Serif TC","AppleMyungjo","Noto Serif KR",serif' : getComputedStyle(document.body).fontFamily;
+  const lead = tall ? 1.05 : /[\u0600-\u0e7f]/.test(words[i]) ? 1.3 : 1.08;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = document.documentElement.dir || 'ltr';
+  let size = Math.round(b * 1.1);
+  for (; size > 6; size--) {
+    g.font = `900 ${size}px ${fam}`;
+    if (lines.every((t, k) => {
+      const x = g.measureText(t).width / 2 / a, y = (Math.abs(k - (lines.length - 1) / 2) * lead + .36) * size / b;
+      return square ? x <= 1 && y <= 1 : x * x + y * y <= 1;
+    })) break;
+  }
+  lines.forEach((t, k) => g.fillText(t, 0, (k - (lines.length - 1) / 2) * lead * size + size * .05));
+}
 /** 役職名だけの架空の印。中心(0,0)、半径r */
 export function drawSeal(g, i, r) {
-  const p = C.staff[i];
+  const square = C.types[C.staff[i].type].square;
   g.strokeStyle = g.fillStyle = RED; g.lineWidth = r * .1;
   g.beginPath();
-  if (C.types[p.type].square) g.rect(-r * .9, -r * .9, r * 1.8, r * 1.8); else g.arc(0, 0, r * .93, 0, 7);
+  if (square) g.rect(-r * .9, -r * .9, r * 1.8, r * 1.8); else g.arc(0, 0, r * .93, 0, 7);
   g.stroke();
-  g.font = `900 ${r * .78}px "Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho",serif`;
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'ltr';
-  [...p.seal].forEach((ch, k) => g.fillText(ch, 0, (k - .5) * r * .82 + r * .04));
+  sealText(g, i, r * .84, r * .84, square);
 }
 function fit(g, text, x, y, width, size, weight = 800) {
   const fam = getComputedStyle(document.body).fontFamily;

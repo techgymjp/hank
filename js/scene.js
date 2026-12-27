@@ -1,7 +1,7 @@
 // 見た目だけを担当する。影は計算せず板1枚で描き、材質も軽いものだけを使う（スマホ向け）。
-import * as T from '../vendor/three.slim.js?v=a46b6dc755';
-import { CONFIG as C } from './config.js?v=a46b6dc755';
-import { drawSeal } from './doc.js?v=a46b6dc755';
+import * as T from '../vendor/three.slim.js?v=f6785527d6';
+import { CONFIG as C } from './config.js?v=f6785527d6';
+import { drawSeal, sealText, isTall } from './doc.js?v=f6785527d6';
 
 const MARK_Z = 2.5;
 const RED = 0xd63a26, PAPER = 0xfffaf0, FACE = { left: 0, right: 1, worry: 2, panic: 3, happy: 4, blink: 5, strict: 6, easy: 7, brow: 8 };
@@ -65,15 +65,29 @@ function drawFaces(g) {
     g.restore();
   }
 }
+// 胴の印。文字を縦に並べる言語は縦長、横に並べる言語は横長にする
+const SEAL = { tall: [96, 160, 42, 74], wide: [184, 160, 88, 76] };
 function drawSeals(g) {
+  const [w, h, a, b] = SEAL[isTall() ? 'tall' : 'wide'];
   C.staff.forEach((p, i) => {
-    g.save(); g.translate((i % 5) * 96, (i / 5 | 0) * 160);
-    g.fillStyle = '#fffaf0'; g.beginPath(); g.ellipse(48, 80, 42, 74, 0, 0, 7); g.fill();
-    g.strokeStyle = g.fillStyle = '#d63a26'; g.lineWidth = 6; g.beginPath(); g.ellipse(48, 80, 38, 70, 0, 0, 7); g.stroke();
-    g.font = '900 50px "Hiragino Mincho ProN","Noto Serif CJK JP","Yu Mincho",serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    [...p.seal].forEach((ch, k) => g.fillText(ch, 48, 55 + k * 53));
+    g.save(); g.translate((i % 5 + .5) * w, ((i / 5 | 0) + .5) * h);
+    g.fillStyle = '#fffaf0'; g.beginPath(); g.ellipse(0, 0, a, b, 0, 0, 7); g.fill();
+    g.strokeStyle = g.fillStyle = '#d63a26'; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 0, a - 4, b - 4, 0, 0, 7); g.stroke();
+    sealText(g, i, a - 9, b - 9);
     g.restore();
   });
+}
+const drawMarks = g => C.staff.forEach((_, i) => { g.save(); g.translate((i % 5 + .5) * 128, ((i / 5 | 0) + .5) * 128); drawSeal(g, i, 60); g.restore(); });
+let sealMat, markMat;
+// カメラのいる側へ少し向ける。横長の印は端の文字が隠れやすいので、多めに向ける
+const turnSeal = (m, t, kind) => { if (!t.square) m.rotation.y = kind === 'wide' ? .56 : .38; };
+/** 言語に合わせて、胴の印と書類に押す印を描き直す */
+export function drawWords() {
+  if (!sealMat) return;
+  const kind = isTall() ? 'tall' : 'wide', [w, h] = SEAL[kind];
+  sealMat.map.dispose(); markMat.map.dispose();
+  sealMat.map = canvasTex(w * 5, h * 2, drawSeals); markMat.map = canvasTex(640, 256, drawMarks);
+  people.forEach(p => { p.seal.geometry = p.sealGeo[kind]; turnSeal(p.seal, p.t, kind); });
 }
 
 export function init(canvas) {
@@ -86,14 +100,13 @@ export function init(canvas) {
 
   const solid = new T.MeshLambertMaterial({ vertexColors: true });
   const faceMat = new T.MeshBasicMaterial({ map: canvasTex(384, 288, drawFaces), transparent: true, depthWrite: false });
-  const sealMat = new T.MeshBasicMaterial({ map: canvasTex(480, 320, drawSeals), transparent: true, depthWrite: false });
+  const kind = isTall() ? 'tall' : 'wide', [cw, ch] = SEAL[kind];
+  sealMat = new T.MeshBasicMaterial({ map: canvasTex(cw * 5, ch * 2, drawSeals), transparent: true, depthWrite: false });
   const shadowMat = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(64, 64, g => {
     const r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, 'rgba(70,30,10,.5)'); r.addColorStop(1, 'rgba(70,30,10,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   }) });
-  const markMat = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(640, 256, g => {
-    C.staff.forEach((_, i) => { g.save(); g.translate((i % 5 + .5) * 128, ((i / 5 | 0) + .5) * 128); drawSeal(g, i, 60); g.restore(); });
-  }) });
+  markMat = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(640, 256, drawMarks) });
   const footGeo = new T.SphereGeometry(0.17, 10, 6, 0, 6.2832, 0, 1.5708); footGeo.scale(1, 1.1, 1.5); tint(footGeo, 0x2b1a14);
   const shadowGeo = new T.PlaneGeometry(1, 1); shadowGeo.rotateX(-Math.PI / 2);
 
@@ -122,9 +135,12 @@ export function init(canvas) {
     pivot.position.x = x - r; inner.position.x = r;
     inner.add(new T.Mesh(bodyGeo[key], solid));
     const face = new T.Mesh(faceGeo[s.type][0], faceMat); face.position.y = t.h * .79; face.renderOrder = 2;
-    const sw = Math.min(.72, r * 1.5), seal = new T.Mesh(cellUV(t.square ? flat(sw, sw * 1.6, r) : wrap(r * 1.02, sw * 1.6, sw / r), i % 5, i / 5 | 0, 5, 2), sealMat);
+    const plate = (w, h) => cellUV(t.square ? flat(w, h, r) : wrap(r * 1.02, h, w / r), i % 5, i / 5 | 0, 5, 2);
+    const sw = Math.min(.72, r * 1.5), sx = Math.min(1.15, r * 1.5), sealGeo = { tall: plate(sw, sw * 1.6), wide: plate(sx, sx * 160 / 184) };
+    const seal = new T.Mesh(sealGeo[kind], sealMat);
     seal.position.y = Math.max(t.h * .33, .9); seal.renderOrder = 2;
-    if (!t.square) face.rotation.y = seal.rotation.y = .38; // カメラのいる側へ少し向ける
+    if (!t.square) face.rotation.y = .38; // カメラのいる側へ少し向ける
+    turnSeal(seal, t, kind);
     inner.add(face, seal); pivot.add(inner);
     const fl = new T.Mesh(footGeo, solid), fr = new T.Mesh(footGeo, solid);
     fl.position.set(x - r * .5, 0, r * .92); fr.position.set(x + r * .5, 0, r * .92);
@@ -133,7 +149,7 @@ export function init(canvas) {
     const mark = new T.Mesh(cellUV(new T.PlaneGeometry(1.75, 1.75).rotateX(-Math.PI / 2), i % 5, i / 5 | 0, 5, 2), markMat);
     mark.position.set(x, .006, MARK_Z); mark.visible = false;
     scene.add(pivot, fl, fr, shadow, mark);
-    people.push({ i, x, w: t.w, h: t.h, r, th: 0, om: 0, hop: 0, t, type: s.type, mark, ink: 0, pivot, inner, face, fl, fr, shadow, expr: '' });
+    people.push({ i, x, w: t.w, h: t.h, r, th: 0, om: 0, hop: 0, seal, sealGeo, t, type: s.type, mark, ink: 0, pivot, inner, face, fl, fr, shadow, expr: '' });
   });
   buildDesk(x);
   legR = new T.Mesh(tint(new T.CylinderGeometry(.06, .06, 1, 6), 0x2b1a14), solid); legR.visible = false; scene.add(legR);

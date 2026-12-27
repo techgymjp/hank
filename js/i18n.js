@@ -353,6 +353,30 @@ const PLAY_LINK = {
   ta: 'Google Play-இல் Android ஆப்',
 };
 for (const l of LANGS) TEXT[l].play = PLAY_LINK[l];
+// 印に彫る短い役職名（会長から新人まで）。| は改行。小さな印でも読めるよう、画面の役職名より短くしてある
+const SEALS = {
+  ja: '会長 社長 専務 部長 次長 課長 係長 主任 社員 新人',
+  en: 'Chairman President Director Dept.|head Deputy|head Manager Team|leader Senior|staff Staff New|hire',
+  es: 'Presi-|dente Dir.|general Director Jefe|dpto. Subjefe Gerente Jefe|equipo Sénior Emplea-|do Novato',
+  pt: 'Presi-|dente Diretor-|geral Diretor Chefe|depto. Subchefe Gerente Líder Sênior Funcio-|nário Novato',
+  de: 'Vorsitz Präsi-|dent Direktor Abt.-|Leiter Stellv.|Leiter Manager Team-|leiter Senior Mit-|arbeiter Neu',
+  fr: 'Prési-|dent Dir.|général Direc-|teur Chef|dép. Chef|adjoint Manager Chef|équipe Senior Employé Débu-|tant',
+  it: 'Presi-|dente Ammini-|stratore Diret-|tore Capo|dip. Vicecapo Manager Capo-|squadra Senior Impie-|gato Nuovo',
+  ko: '회장 사장 전무 부장 차장 과장 계장 주임 사원 신입',
+  'zh-Hant': '會長 社長 專務 部長 次長 課長 股長 主任 職員 新人',
+  id: 'Komi-|saris Presdir Direktur Kepala|dept. Wakil|kepala Manajer Ketua|tim Staf|senior Staf Baru',
+  ru: 'Предсе-|датель Прези-|дент Директор Нач.|отдела Зам.|нач. Менеджер Рук.|группы Стар-|ший Сотруд-|ник Нови-|чок',
+  vi: 'Chủ|tịch Tổng|GĐ Giám|đốc Trưởng|phòng Phó|phòng Quản|lý Trưởng|nhóm Lâu|năm Nhân|viên Người|mới',
+  tr: 'Başkan Genel|müdür Direktör Bölüm|müdürü Müdür|yrd. Yönetici Takım|lideri Kıdemli Çalışan Yeni',
+  th: 'ประธาน กรรมการ ผอ. หัวหน้า|ฝ่าย รอง|หัวหน้า ผู้จัดการ หัวหน้า|ทีม อาวุโส พนักงาน พนักงาน|ใหม่',
+  ar: 'رئيس|المجلس الرئيس|التنفيذي مدير|عام رئيس|القسم نائب|الرئيس مدير قائد|الفريق موظف|أول موظف موظف|جديد',
+  hi: 'चेयरमैन प्रेसिडेंट डायरेक्टर विभाग|प्रमुख उप|प्रमुख मैनेजर टीम|लीडर वरिष्ठ कर्मचारी नया|कर्मचारी',
+  bn: 'চেয়ারম্যান প্রেসিডেন্ট পরিচালক বিভাগীয়|প্রধান উপপ্রধান ম্যানেজার টিম|লিডার সিনিয়র কর্মী নতুন|কর্মী',
+  ur: 'چیئرمین صدر ڈائریکٹر شعبہ|سربراہ نائب|سربراہ منیجر ٹیم|لیڈر سینئر ملازم نیا|ملازم',
+  sw: 'Mwenye-|kiti Rais Mkuru-|genzi Mkuu|idara Naibu|mkuu Meneja Kiongozi|timu Mwanda-|mizi Mfanya-|kazi Mpya',
+  ta: 'தலைவர் நிறுவனத்|தலைவர் இயக்குநர் துறைத்|தலைவர் துணைத்|தலைவர் மேலாளர் குழுத்|தலைவர் மூத்த|ஊழியர் ஊழியர் புதிய|ஊழியர்',
+};
+for (const l of LANGS) TEXT[l].seals = SEALS[l].split(' ');
 KEYS.push('play', ...KEYS6, ...KEYS2, ...KEYS3, ...KEYS5, 'save');
 for (const l of LANGS) TEXT[l].roles = TEXT[l].roles.split(',');
 export { KEYS };

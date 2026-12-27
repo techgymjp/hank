@@ -21,16 +21,16 @@ export const CONFIG = {
   // 左端の会長から、右端の新人まで。need=上司が満足する深さ（限界に対する割合）。届かないとその場で終わり。
   // 最初の数人は練習を兼ねて浅め、中ほどが深く、出世した後はまた浅くてよい
   staff: [
-    { seal: '会長', type: 'square' },
-    { seal: '社長', type: 'squat',  need: 0.40 },
-    { seal: '専務', type: 'stout',  need: 0.50 },
-    { seal: '部長', type: 'heavy',  need: 0.50 },
-    { seal: '次長', type: 'thin',   need: 0.55 },
-    { seal: '課長', type: 'wide',   need: 0.55 },
-    { seal: '係長', type: 'normal', need: 0.60 },
-    { seal: '主任', type: 'thin',   need: 0.58 },
-    { seal: '社員', type: 'normal', need: 0.54 },
-    { seal: '新人', type: 'thin',   need: 0.48 },
+    { type: 'square' }, // 会長
+    { type: 'squat',  need: 0.40 }, // 社長
+    { type: 'stout',  need: 0.50 }, // 専務
+    { type: 'heavy',  need: 0.50 }, // 部長
+    { type: 'thin',   need: 0.55 }, // 次長
+    { type: 'wide',   need: 0.55 }, // 課長
+    { type: 'normal', need: 0.60 }, // 係長
+    { type: 'thin',   need: 0.58 }, // 主任
+    { type: 'normal', need: 0.54 }, // 社員
+    { type: 'thin',   need: 0.48 }, // 新人
   ],
   // 上司の好み。人数は毎回同じで、誰がどれかは毎回変わる（最初の上司だけは必ず「ふつう」）
   prefs: { strict: 3, easy: 2 },

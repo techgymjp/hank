@@ -31,7 +31,7 @@ assert.equal(judge(.2, .6, 'normal', 0).points, 0);
 for (let i = C.staff.length - 1; i > 0; i--) { // 目標の線から倒れるまでの、押す長さの幅
   const t = C.types[C.staff[i].type], L = limitOf(t), w = { need: 0, strict: 0 };
   for (let n = 0; n < 600; n++) { const h = holdFor(n, t, L); while (!h.fell && !h.done) stepRecover(h, t, L); if (h.fell) continue; if (h.max / L >= C.staff[i].need) w.need++; if (h.max / L >= C.score.strictNeed) w.strict++; }
-  console.log(C.staff[i].seal, '成功の幅ms', Math.round(w.need * C.step * 1000), '深いのが好き', Math.round(w.strict * C.step * 1000));
+  console.log(TEXT.ja.roles[i], '成功の幅ms', Math.round(w.need * C.step * 1000), '深いのが好き', Math.round(w.strict * C.step * 1000));
 }
 // ほぼ完璧なら、好みの並びにかかわらず最高の称号に届く。浅く通すだけでは届かない
 const run = r => { let lo = 1e9, hi = 0; for (let k = 0; k < 400; k++) { const p = dealPrefs(); let s = C.clearBonus, st = 0; for (let i = C.staff.length - 1; i > 0; i--) { const j = judge(r, C.staff[i].need, p[i - 1], st); st = j.streak; s += j.points; } lo = Math.min(lo, s); hi = Math.max(hi, s); } return [lo, hi]; };
