@@ -1,5 +1,5 @@
 // 印影と、結果に出す決裁書の画像を描く。
-import { CONFIG as C } from './config.js?v=f6785527d6';
+import { CONFIG as C } from './config.js?v=016755c494';
 const RED = '#d63a26', INK = '#2b1a14';
 
 // 印に彫る文字。言語を変えるたびに入れ替える

@@ -14,6 +14,7 @@ export function makeEn(html) {
   sub(/(?<=og:description" content=")[^"]*/, desc);
   sub(/(?<=og:url" content=")[^"]*/, site + 'en/');
   sub(/(?<=og:image" content=")[^"]*/, site + 'og-en.png');
+  sub(/(?<=twitter:image" content=")[^"]*/, site + 'og-en.png');
   sub(/(?<=rel="canonical" href=")[^"]*/, site + 'en/');
   // 読み込み前に見える文字も英語にする
   s = s.replace(/(data-t="(\w+)"[^>]*>)[^<]+/g, (_, a, k) => a + en[k]);
